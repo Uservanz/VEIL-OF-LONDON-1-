@@ -24,14 +24,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
-          sdkmanager "ndk;23.2.8568313"
-          yes | sdkmanager --licenses
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+            ndk;23.2.8568313
 
       - name: Extract game project
         run: |
@@ -41,7 +39,7 @@ jobs:
           PROJECT_FILE=$(find "$RUNNER_TEMP/game" -name project.godot -type f | head -n 1)
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: project.godot tidak ditemukan di dalam ZIP."
+            echo "ERROR: project.godot tidak ditemukan."
             find "$RUNNER_TEMP/game" -maxdepth 4 -type f | head -n 100
             exit 1
           fi
@@ -124,6 +122,5 @@ jobs:
         with:
           name: GODOT-BUILD-LOGS
           path: |
-            $HOME/.config/godot/editor_settings-4.4.tres
+            ~/.config/godot/editor_settings-4.4.tres
           if-no-files-found: ignore
-
