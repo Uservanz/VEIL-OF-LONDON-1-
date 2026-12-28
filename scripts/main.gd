@@ -6,10 +6,14 @@ const NPCScript = preload("res://scripts/npc.gd")
 
 const WORLD_WIDTH := 2200.0
 const FLOOR_Y := 454.0
+
 const WITNESS_RADIUS := 300.0
 const GUARD_RADIUS := 420.0
 const ARREST_RADIUS := 48.0
-const ARREST_DURATION := 7.0
+
+const JAIL_SENTENCE := 15.0
+const JAIL_CELL_POSITION := Vector2(1900, FLOOR_Y)
+const CITY_RETURN_POSITION := Vector2(130, FLOOR_Y)
 
 var player: CharacterBody2D
 var npcs: Array[Node2D] = []
@@ -28,6 +32,7 @@ var reported_crimes := 0
 
 var is_arrested := false
 var arrest_timer := 0.0
+var saved_city_position := Vector2.ZERO
 
 var hud_label: Label
 var status_label: Label
@@ -35,6 +40,8 @@ var reputation_label: Label
 var day_label: Label
 var wanted_label: Label
 var arrest_label: Label
+
+var jail_guard: Node2D
 
 var npc_names := [
 	"Thomas Blackwood",
@@ -54,6 +61,7 @@ var npc_jobs := [
 func _ready() -> void:
 	randomize()
 	_build_world()
+	_build_jail()
 	_build_player()
 	_build_hud()
 
@@ -151,6 +159,169 @@ func _build_building(x: float) -> void:
 	_add_rect(Vector2(lamp_x - 11, FLOOR_Y - 71), Vector2(22, 3), Color("#62513B"))
 
 
+func _build_jail() -> void:
+	var jail_x := 1770.0
+	var jail_top := 205.0
+
+	# Prison structure.
+	_add_rect(
+		Vector2(jail_x, jail_top),
+		Vector2(380, 249),
+		Color("#171923")
+	)
+
+	# Roof.
+	_add_rect(
+		Vector2(jail_x - 15, jail_top - 12),
+		Vector2(410, 13),
+		Color("#090B13")
+	)
+
+	# Stone details.
+	for i in range(8):
+		_add_rect(
+			Vector2(jail_x + float(i) * 48.0, jail_top + 45),
+			Vector2(2, 185),
+			Color("#35323B")
+		)
+
+	# Windows.
+	for i in range(4):
+		var wx := jail_x + 35.0 + float(i) * 88.0
+
+		_add_rect(
+			Vector2(wx, jail_top + 38),
+			Vector2(30, 42),
+			Color("#090D18")
+		)
+
+		_add_rect(
+			Vector2(wx + 13, jail_top + 38),
+			Vector2(4, 42),
+			Color("#77717A")
+		)
+
+	# Prison entrance.
+	_add_rect(
+		Vector2(jail_x + 145, FLOOR_Y - 95),
+		Vector2(95, 95),
+		Color("#090A10")
+	)
+
+	_add_rect(
+		Vector2(jail_x + 153, FLOOR_Y - 88),
+		Vector2(79, 88),
+		Color("#29232B")
+	)
+
+	# Cell bars.
+	for i in range(9):
+		var bar_x := jail_x + 155.0 + float(i) * 9.0
+
+		_add_rect(
+			Vector2(bar_x, FLOOR_Y - 88),
+			Vector2(3, 88),
+			Color("#92909A")
+		)
+
+	_add_rect(
+		Vector2(jail_x + 150, FLOOR_Y - 48),
+		Vector2(88, 4),
+		Color("#77737D")
+	)
+
+	_add_rect(
+		Vector2(jail_x + 150, FLOOR_Y - 88),
+		Vector2(88, 4),
+		Color("#77737D")
+	)
+
+	# Prison sign.
+	_add_rect(
+		Vector2(jail_x + 110, jail_top - 43),
+		Vector2(165, 28),
+		Color("#29212A")
+	)
+
+	var sign_label := Label.new()
+	sign_label.text = "LONDON PRISON"
+	sign_label.position = Vector2(jail_x + 123, jail_top - 40)
+	sign_label.add_theme_color_override("font_color", Color("#D5B47A"))
+	sign_label.add_theme_font_size_override("font_size", 15)
+	add_child(sign_label)
+
+	# Prison lamps.
+	for i in range(2):
+		var lamp_x := jail_x + 65.0 + float(i) * 245.0
+
+		_add_rect(
+			Vector2(lamp_x, jail_top + 75),
+			Vector2(4, 25),
+			Color("#5D5140")
+		)
+
+		_add_rect(
+			Vector2(lamp_x - 5, jail_top + 67),
+			Vector2(14, 12),
+			Color("#E2A650")
+		)
+
+	# Prison guard.
+	jail_guard = Node2D.new()
+	jail_guard.position = Vector2(jail_x + 285, FLOOR_Y)
+	add_child(jail_guard)
+
+	_draw_prison_guard()
+
+
+func _draw_prison_guard() -> void:
+	if not is_instance_valid(jail_guard):
+		return
+
+	var guard_body := Color("#202B3B")
+
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([
+		Vector2(-9, -25),
+		Vector2(9, -25),
+		Vector2(10, -5),
+		Vector2(-10, -5)
+	])
+	body.color = guard_body
+	jail_guard.add_child(body)
+
+	var head := Polygon2D.new()
+	head.polygon = PackedVector2Array([
+		Vector2(-6, -38),
+		Vector2(6, -38),
+		Vector2(7, -26),
+		Vector2(-7, -26)
+	])
+	head.color = Color("#B98769")
+	jail_guard.add_child(head)
+
+	var hat := Polygon2D.new()
+	hat.polygon = PackedVector2Array([
+		Vector2(-10, -39),
+		Vector2(10, -39),
+		Vector2(8, -43),
+		Vector2(-8, -43)
+	])
+	hat.color = Color("#10131C")
+	jail_guard.add_child(hat)
+
+	_add_guard_label()
+
+
+func _add_guard_label() -> void:
+	var label := Label.new()
+	label.text = "PRISON GUARD"
+	label.position = Vector2(-42, -62)
+	label.add_theme_font_size_override("font_size", 9)
+	label.add_theme_color_override("font_color", Color("#D0B78C"))
+	jail_guard.add_child(label)
+
+
 func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 	var polygon := Polygon2D.new()
 	polygon.polygon = PackedVector2Array([
@@ -167,7 +338,7 @@ func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.name = "Player"
-	player.position = Vector2(130, FLOOR_Y)
+	player.position = CITY_RETURN_POSITION
 	player.set_script(PlayerScript)
 	add_child(player)
 
@@ -386,10 +557,6 @@ func _on_player_action(action: String) -> void:
 	elif action == "HELP":
 		_show_notice("Nearby citizens witnessed your kindness.")
 
-	print("PLAYER ACTION: ", action)
-	print("WITNESSES: ", witnesses)
-	print("GUARDS ALERTED: ", guards_alerted)
-
 
 func _on_citizen_crime_reported(reporter_name: String) -> void:
 	if is_arrested:
@@ -399,8 +566,6 @@ func _on_citizen_crime_reported(reporter_name: String) -> void:
 	_increase_wanted(15)
 
 	_show_notice(reporter_name + " reported your crime to the authorities!")
-
-	print("CRIME REPORTED BY: ", reporter_name)
 
 	var nearest_guard: Node2D = null
 	var nearest_distance := GUARD_RADIUS
@@ -465,22 +630,33 @@ func _begin_arrest() -> void:
 		return
 
 	is_arrested = true
-	arrest_timer = ARREST_DURATION
+	arrest_timer = JAIL_SENTENCE
+
+	saved_city_position = player.global_position
 
 	player.velocity = Vector2.ZERO
 	player.set_touch_move(0)
 	player.set_physics_process(false)
 	player.set_process(false)
 
-	arrest_label.text = "STATUS: ARRESTED"
-	_show_notice("YOU HAVE BEEN ARRESTED! Await your release.")
+	# Transfer player into prison cell.
+	player.global_position = JAIL_CELL_POSITION
 
-	print("PLAYER ARRESTED")
+	arrest_label.text = "STATUS: IN PRISON"
+	_show_notice("YOU HAVE BEEN ARRESTED. Your sentence has begun.")
+
+	print("PLAYER SENT TO PRISON")
 
 
 func _finish_arrest() -> void:
 	is_arrested = false
 	arrest_timer = 0.0
+
+	# Return player to the city.
+	if saved_city_position == Vector2.ZERO:
+		player.global_position = CITY_RETURN_POSITION
+	else:
+		player.global_position = saved_city_position
 
 	wanted_score = maxi(0, wanted_score - 30)
 	_update_wanted_level()
@@ -491,7 +667,7 @@ func _finish_arrest() -> void:
 	player.set_touch_move(0)
 
 	arrest_label.text = "STATUS: FREE"
-	_show_notice("Your sentence is over. You are free to continue.")
+	_show_notice("Your sentence is over. You have been released.")
 
 	print("PLAYER RELEASED")
 
@@ -527,11 +703,10 @@ func _process(delta: float) -> void:
 
 	if is_arrested:
 		arrest_timer -= delta
-		arrest_label.text = "STATUS: ARRESTED (" + str(ceili(arrest_timer)) + "s)"
+		arrest_label.text = "STATUS: IN PRISON (" + str(ceili(arrest_timer)) + "s)"
 
 		if arrest_timer <= 0.0:
 			_finish_arrest()
-
 	else:
 		_check_guard_arrest()
 
