@@ -396,6 +396,18 @@ func _build_interior() -> void:
 	room_label.add_theme_font_size_override("font_size", 16)
 	add_child(room_label)
 
+	# A resident inside the house, available for dialogue.
+	var house_merchant := Node2D.new()
+	house_merchant.name = "House_Merchant"
+	house_merchant.position = Vector2(2880, FLOOR_Y)
+	house_merchant.set_script(NPCScript)
+	add_child(house_merchant)
+	house_merchant.set("npc_name", "Alistair Crowe")
+	house_merchant.call("set_occupation", "MERCHANT")
+	house_merchant.connect("dialogue_requested", _on_npc_dialogue)
+	house_merchant.connect("crime_reported", _on_citizen_crime_reported)
+	npcs.append(house_merchant)
+
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
