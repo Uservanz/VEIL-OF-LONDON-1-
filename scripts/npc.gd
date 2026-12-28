@@ -297,6 +297,17 @@ func _process(delta: float) -> void:
     elif not is_interacting:
         update_routine(delta)
 
+    if character_sprite != null:
+        var walking := guard_alerted or escape_time > 0.0 or routine == "WALKING"
+        character_sprite.play("walk" if walking else "idle")
+        character_sprite.flip_h = wander_direction < 0.0
+        if mood == "AFRAID":
+            character_sprite.modulate = Color(1.0, 0.78, 0.78)
+        elif mood == "FRIENDLY":
+            character_sprite.modulate = Color(0.82, 1.0, 0.84)
+        else:
+            character_sprite.modulate = Color.WHITE
+
     queue_redraw()
 
 
