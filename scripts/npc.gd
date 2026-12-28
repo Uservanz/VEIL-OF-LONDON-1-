@@ -28,6 +28,7 @@ var routine := "WORKING"
 var is_interacting := false
 
 var clothes := Color(0.32, 0.25, 0.22)
+var character_sprite: AnimatedSprite2D
 
 var escape_direction := 1.0
 var escape_time := 0.0
@@ -79,6 +80,7 @@ func _ready() -> void:
     home_x = position.x
     randomize()
     set_personality()
+    _create_character_sprite()
     queue_redraw()
 
 
@@ -108,6 +110,7 @@ func set_occupation(job: String) -> void:
         "NOBLE":
             clothes = Color(0.35, 0.22, 0.38)
 
+    _refresh_character_frames()
     queue_redraw()
 
 
@@ -316,81 +319,44 @@ func update_routine(delta: float) -> void:
             wander_direction *= -1.0
 
 
-func _draw() -> void:
-    var body_color := clothes
+func _create_character_sprite() -> void:
+    character_sprite = AnimatedSprite2D.new()
+    character_sprite.name = "CharacterSprite"
+    character_sprite.position = Vector2(0, -45)
+    character_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+    add_child(character_sprite)
+    _refresh_character_frames()
 
-    if mood == "AFRAID":
-        body_color = Color(0.28, 0.16, 0.20)
-    elif mood == "CURIOUS":
-        body_color = Color(0.38, 0.36, 0.20)
-    elif mood == "FRIENDLY":
-        body_color = Color(0.25, 0.38, 0.28)
-    elif mood == "SUSPICIOUS":
-        body_color = Color(0.30, 0.24, 0.16)
 
-    draw_rect(
-        Rect2(-7, -36, 14, 13),
-        Color(0.68, 0.49, 0.36)
-    )
+func _refresh_character_frames() -> void:
+    if character_sprite == null:
+        return
+    var frames := SpriteFrames.new()
+    var atlas := load("res://assets/characters/npc_atlas.svg") as Texture2D
+    var row := 0
+    match occupation:
+        "MERCHANT", "NOBLE":
+            row = 1
+        "GUARD":
+            row = 2
+        "DOCTOR":
+            row = 3
+        _:
+            row = 0
+    frames.add_animation("idle")
+    frames.set_animation_loop("idle", true)
+    frames.add_frame("idle", _npc_atlas_frame(atlas, 0, row))
+    frames.add_animation("walk")
+    frames.set_animation_loop("walk", true)
+    frames.set_animation_speed("walk", 7.0)
+    for frame_index in range(1, 6):
+        frames.add_frame("walk", _npc_atlas_frame(atlas, frame_index, row))
+    character_sprite.sprite_frames = frames
+    character_sprite.play("idle")
 
-    draw_rect(
-        Rect2(-9, -23, 18, 19),
-        body_color
-    )
 
-    draw_rect(
-        Rect2(-10, -40, 20, 5),
-        Color(0.08, 0.07, 0.08)
-    )
-
-    draw_rect(
-        Rect2(-7, -46, 14, 7),
-        Color(0.08, 0.07, 0.08)
-    )
-
-    draw_rect(
-        Rect2(-8, -4, 6, 4),
-        Color(0.12, 0.10, 0.10)
-    )
-
-    draw_rect(
-        Rect2(2, -4, 6, 4),
-        Color(0.12, 0.10, 0.10)
-    )
-
-    if guard_alerted:
-        draw_circle(
-            Vector2(0, -53),
-            4,
-            Color(1.0, 0.15, 0.12)
-        )
-    elif has_seen_crime and not has_reported_crime:
-        draw_circle(
-            Vector2(0, -53),
-            3,
-            Color(1.0, 0.45, 0.15)
-        )
-    elif mood == "AFRAID":
-        draw_circle(
-            Vector2(0, -53),
-            3,
-            Color(0.9, 0.25, 0.2)
-        )
-    elif mood == "CURIOUS":
-        draw_circle(
-            Vector2(0, -53),
-            3,
-            Color(0.95, 0.82, 0.35)
-        )
-    elif mood == "FRIENDLY":
-        draw_circle(
-            Vector2(0, -53),
-            3,
-            Color(0.3, 0.9, 0.4)
-        )
-    elif mood == "SUSPICIOUS":
-        draw_circle(
-            Vector2(0, -53),
-            3,
-            Color(0.9, 0.55, 0.2)
-        )
+func _npc_atlas_frame(atlas: Texture2D, column: int, row: int) -> AtlasTexture:
+    var frame := AtlasTexture.new()
+    frame.atlas = atlas
+    frame.region = Rect2(column * 96, row * 96, 96, 96)
+    return frame
