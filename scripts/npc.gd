@@ -4,6 +4,7 @@ extends Node2D
 signal dialogue_requested(npc_name: String, dialogue: String)
 signal mood_changed(new_mood: String)
 signal crime_reported(reporter_name: String)
+signal special_interaction(role: String, message: String)
 
 var npc_name := "London Citizen"
 var occupation := "WORKER"
@@ -221,6 +222,7 @@ func interact() -> void:
         npc_name,
         available_dialogues.pick_random()
     )
+    _emit_special_role()
 
 
 func end_interaction() -> void:
@@ -418,3 +420,33 @@ func _npc_atlas_frame(atlas: Texture2D, column: int, row: int) -> AtlasTexture:
     frame.atlas = atlas
     frame.region = Rect2(column * 96, row * 96, 96, 96)
     return frame
+
+
+
+func _emit_special_role() -> void:
+    match npc_name:
+        "Alistair Crowe":
+            special_interaction.emit(
+                "ARCHIVE_CLUE",
+                "Alistair has revealed a lead about the old London records."
+            )
+        "Lady Eleanor":
+            special_interaction.emit(
+                "NOBLE_WARNING",
+                "Lady Eleanor has warned you about the old families."
+            )
+        "The Hollow King":
+            special_interaction.emit(
+                "ORIGIN_HINT",
+                "The Hollow King has hinted at the forgotten origins beneath London."
+            )
+        "The Red Veil":
+            special_interaction.emit(
+                "FAMILY_SECRET",
+                "The Red Veil has exposed a secret tied to London's noble families."
+            )
+        "The Pale Surgeon":
+            special_interaction.emit(
+                "UNDERCITY_HINT",
+                "The Pale Surgeon has shared a clue about the sealed places below the city."
+            )
