@@ -343,17 +343,31 @@ func _refresh_character_frames() -> void:
     if character_sprite == null:
         return
     var frames := SpriteFrames.new()
-    var atlas := load("res://assets/characters/npc_atlas.svg") as Texture2D
+    var special_row := -1
+    match npc_name:
+        "Alistair Crowe":
+            special_row = 0
+        "Lady Eleanor":
+            special_row = 1
+        "The Hollow King", "The Red Veil", "The Pale Surgeon":
+            special_row = 2
+
+    var atlas: Texture2D
     var row := 0
-    match occupation:
-        "MERCHANT", "NOBLE":
-            row = 1
-        "GUARD":
-            row = 2
-        "DOCTOR":
-            row = 3
-        _:
-            row = 0
+    if special_row >= 0:
+        atlas = load("res://assets/characters/special_atlas.svg") as Texture2D
+        row = special_row
+    else:
+        atlas = load("res://assets/characters/npc_atlas.svg") as Texture2D
+        match occupation:
+            "MERCHANT", "NOBLE":
+                row = 1
+            "GUARD":
+                row = 2
+            "DOCTOR":
+                row = 3
+            _:
+                row = 0
     frames.add_animation("idle")
     frames.set_animation_loop("idle", true)
     frames.add_frame("idle", _npc_atlas_frame(atlas, 0, row))
