@@ -34,6 +34,11 @@ var is_arrested := false
 var arrest_timer := 0.0
 var saved_city_position := Vector2.ZERO
 
+var escape_button: Button
+var escape_progress := 0
+var escape_alert_timer := 0.0
+var escape_guard_alert := false
+
 var hud_label: Label
 var status_label: Label
 var reputation_label: Label
@@ -403,6 +408,9 @@ func _build_hud() -> void:
 	var talk := _make_button(layer, "TALK", Vector2(700, 340), Vector2(110, 64))
 	var help := _make_button(layer, "HELP", Vector2(460, 340), Vector2(105, 64))
 	var crime := _make_button(layer, "CRIME", Vector2(575, 340), Vector2(110, 64))
+	escape_button = _make_button(layer, "SEARCH", Vector2(600, 250), Vector2(140, 58))
+	escape_button.visible = false
+	escape_button.pressed.connect(_attempt_prison_escape)
 
 	left.button_down.connect(func(): _player_move(-1))
 	left.button_up.connect(func(): _player_move(0))
@@ -631,6 +639,10 @@ func _begin_arrest() -> void:
 
 	is_arrested = true
 	arrest_timer = JAIL_SENTENCE
+	escape_progress = 0
+	escape_alert_timer = 0.0
+	escape_guard_alert = false
+	escape_button.visible = true
 
 	saved_city_position = player.global_position
 
@@ -666,6 +678,7 @@ func _finish_arrest() -> void:
 	player.velocity = Vector2.ZERO
 	player.set_touch_move(0)
 
+	escape_button.visible = false
 	arrest_label.text = "STATUS: FREE"
 	_show_notice("Your sentence is over. You have been released.")
 
@@ -698,12 +711,57 @@ func _show_notice(message: String) -> void:
 	notice_time = 4.0
 
 
+func _attempt_prison_escape() -> void:
+	if not is_arrested:
+		return
+
+	if escape_guard_alert:
+		escape_progress = 0
+		arrest_timer += 5.0
+		_show_notice("The guard noticed the search. Sentence extended.")
+		return
+
+	escape_progress += 1
+	_show_notice("Searching for a way out... " + str(escape_progress) + "/4")
+
+	if escape_progress >= 4:
+		_complete_prison_escape()
+
+
+func _complete_prison_escape() -> void:
+	is_arrested = false
+	arrest_timer = 0.0
+	escape_button.visible = false
+	player.global_position = Vector2(1650, FLOOR_Y)
+	player.velocity = Vector2.ZERO
+	player.set_process(true)
+	player.set_physics_process(true)
+	player.set_touch_move(0)
+	wanted_score = 100
+	_update_wanted_level()
+	arrest_label.text = "STATUS: FUGITIVE"
+	_show_notice("You escaped London Prison. The authorities are searching for you!")
+
+
+func _update_prison_guard() -> void:
+	if not is_instance_valid(jail_guard):
+		return
+
+	var patrol_offset := sin(world_time * 1.7) * 42.0
+	jail_guard.position.x = 2055.0 + patrol_offset
+	escape_guard_alert = fposmod(world_time, 5.0) >= 3.2
+	if jail_guard.get_child_count() > 0 and jail_guard.get_child(0) is Polygon2D:
+		var body := jail_guard.get_child(0) as Polygon2D
+		body.color = Color("#8A3438") if escape_guard_alert else Color("#202B3B")
+
+
 func _process(delta: float) -> void:
 	world_time += delta
+	_update_prison_guard()
 
 	if is_arrested:
 		arrest_timer -= delta
-		arrest_label.text = "STATUS: IN PRISON (" + str(ceili(arrest_timer)) + "s)"
+		arrest_label.text = "STATUS: IN PRISON (" + str(ceili(arrest_timer)) + "s) • SEARCH " + str(escape_progress) + "/4"
 
 		if arrest_timer <= 0.0:
 			_finish_arrest()
