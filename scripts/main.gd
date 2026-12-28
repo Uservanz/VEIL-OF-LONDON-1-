@@ -80,11 +80,25 @@ var npc_jobs := [
 
 func _ready() -> void:
 	randomize()
+	_build_background()
 	_build_world()
 	_build_jail()
 	_build_interior()
 	_build_player()
 	_build_hud()
+
+
+func _build_background() -> void:
+	# Fixed screen-space background, independent of the world camera.
+	var layer := CanvasLayer.new()
+	layer.name = "BackgroundLayer"
+	layer.layer = -1
+	add_child(layer)
+	var background := ColorRect.new()
+	background.name = "ScreenBackground"
+	background.color = Color("#090D18")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(background)
 
 
 func _build_world() -> void:
@@ -444,6 +458,8 @@ func _build_player() -> void:
 	camera.limit_top = 0
 	camera.limit_bottom = 540
 	player.add_child(camera)
+	camera.enabled = true
+	camera.make_current()
 
 
 func _build_hud() -> void:
