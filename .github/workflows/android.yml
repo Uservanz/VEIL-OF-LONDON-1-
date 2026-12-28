@@ -4,9 +4,8 @@ name: Build VEIL OF LONDON APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "VEIL_OF_LONDON_Prototype_0.1.0.zip"
-      - ".github/workflows/android.yml"
+    branches:
+      - main
 
 jobs:
   build:
@@ -22,17 +21,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Configure Android SDK
+      - name: Setup Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
 
           if [ -z "$SDKMANAGER" ]; then
             echo "ERROR: sdkmanager tidak ditemukan."
             exit 1
           fi
-
-          echo "Menggunakan: $SDKMANAGER"
 
           yes | "$SDKMANAGER" --licenses || true
 
@@ -42,32 +38,49 @@ jobs:
             "build-tools;35.0.0" \
             "ndk;23.2.8568313"
 
-      - name: Extract game project
+      - name: Check project files
         run: |
-          mkdir -p "$RUNNER_TEMP/game"
-          unzip -q VEIL_OF_LONDON_Prototype_0.1.0.zip -d "$RUNNER_TEMP/game"
+          echo "Checking Godot project..."
 
-          PROJECT_FILE=$(find "$RUNNER_TEMP/game" -name project.godot -type f | head -n 1)
-
-          if [ -z "$PROJECT_FILE" ]; then
+          test -f project.godot || {
             echo "ERROR: project.godot tidak ditemukan."
-            find "$RUNNER_TEMP/game" -maxdepth 4 -type f | head -n 100
             exit 1
-          fi
+          }
 
-          echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
-          echo "Project ditemukan: $PROJECT_FILE"
+          test -f export_presets.cfg || {
+            echo "ERROR: export_presets.cfg tidak ditemukan."
+            exit 1
+          }
+
+          test -f scenes/main.tscn || {
+            echo "ERROR: scenes/main.tscn tidak ditemukan."
+            find scenes -maxdepth 3 -type f
+            exit 1
+          }
+
+          grep -q 'name="Android"' export_presets.cfg || {
+            echo "ERROR: Preset Android tidak ditemukan."
+            exit 1
+          }
+
+          echo "Semua file utama ditemukan."
 
       - name: Install Godot 4.4.1
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+
           unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
+
           chmod +x Godot_v4.4.1-stable_linux.x86_64
+
           sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
 
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+
           unzip -q Godot_v4.4.1-stable_export_templates.tpz -d "$RUNNER_TEMP/templates"
+
           cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
 
           godot --version
@@ -92,47 +105,38 @@ jobs:
 
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
 
-          if [ ! -f "$PROJECT_DIR/export_presets.cfg" ]; then
-            echo "ERROR: export_presets.cfg tidak ditemukan."
-            exit 1
-          fi
-
-          if ! grep -q 'name="Android"' "$PROJECT_DIR/export_presets.cfg"; then
-            echo "ERROR: Preset Android tidak ditemukan."
-            exit 1
-          fi
-
       - name: Import Godot project
         run: |
-          godot --headless --editor --path "$PROJECT_DIR" --import
+          godot --headless --editor --path "$GITHUB_WORKSPACE" --import
 
       - name: Export Android APK
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/build"
+          mkdir -p build
 
           godot --headless \
-            --path "$PROJECT_DIR" \
+            --path "$GITHUB_WORKSPACE" \
             --export-debug "Android" \
             "$GITHUB_WORKSPACE/build/VEIL_OF_LONDON.apk"
 
+          test -s build/VEIL_OF_LONDON.apk
+
       - name: Upload APK
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: VEIL-OF-LONDON-APK
           path: build/VEIL_OF_LONDON.apk
 
-      - name: Upload diagnostic files
-        if: always()
+      - name: Upload diagnostics
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: GODOT-BUILD-LOGS
           path: |
             ~/.config/godot/editor_settings-4.4.tres
-            ${{ runner.temp }}/game
           if-no-files-found: ignore
