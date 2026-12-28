@@ -47,6 +47,35 @@ var report_delay := 5.0
 var report_cooldown := 0.0
 
 
+var special_dialogues := {
+    "Alistair Crowe": [
+        "The city sells more secrets than goods, my friend.",
+        "Mind the locked cabinet. Some histories should remain buried.",
+        "If you seek the truth, begin with the old records."
+    ],
+    "Lady Eleanor": [
+        "London's finest manners often conceal its darkest intentions.",
+        "I have heard whispers beneath the old city. I fear they are true.",
+        "Do not mistake a noble title for a noble heart."
+    ],
+    "The Hollow King": [
+        "You walk above a kingdom that has forgotten its own name.",
+        "The fog remembers every soul London has abandoned.",
+        "Your path will lead you to the place where the city began."
+    ],
+    "The Red Veil": [
+        "Every secret leaves a trace. I merely follow the colour of it.",
+        "You should be careful whom you trust after sundown.",
+        "The old families are not as powerless as they appear."
+    ],
+    "The Pale Surgeon": [
+        "The body is only the beginning of a much older mystery.",
+        "I have studied the strange things that stir beneath London.",
+        "Some doors were sealed for reasons that no living person remembers."
+    ]
+}
+
+
 var dialogues := {
     "CALM": [
         "Good evening, stranger.",
@@ -179,10 +208,14 @@ func update_mood() -> void:
 func interact() -> void:
     is_interacting = true
 
-    var available_dialogues: Array = dialogues.get(
-        mood,
-        dialogues["CALM"]
-    )
+    var available_dialogues: Array
+    if special_dialogues.has(npc_name):
+        available_dialogues = special_dialogues[npc_name]
+    else:
+        available_dialogues = dialogues.get(
+            mood,
+            dialogues["CALM"]
+        )
 
     dialogue_requested.emit(
         npc_name,
