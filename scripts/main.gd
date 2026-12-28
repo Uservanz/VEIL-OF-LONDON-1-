@@ -19,13 +19,16 @@ var notice_time := 6.0
 var status := "CITIZEN"
 var reputation := 0
 
+var wanted_score := 0
+var wanted_level := "NOT WANTED"
+var crime_witnesses := 0
+var reported_crimes := 0
+
 var hud_label: Label
 var status_label: Label
 var reputation_label: Label
 var day_label: Label
-
-var crime_witnesses := 0
-var reported_crimes := 0
+var wanted_label: Label
 
 var npc_names := [
     "Thomas Blackwood",
@@ -88,9 +91,9 @@ func _build_world() -> void:
 
         add_child(npc)
 
-        npc.npc_name = npc_names[i]
-        npc.set_occupation(npc_jobs[i])
-        npc.dialogue_requested.connect(_on_npc_dialogue)
+        npc.set("npc_name", npc_names[i])
+        npc.call("set_occupation", npc_jobs[i])
+        npc.connect("dialogue_requested", _on_npc_dialogue)
 
         npcs.append(npc)
 
@@ -184,7 +187,7 @@ func _build_hud() -> void:
 
     var panel := PanelContainer.new()
     panel.position = Vector2(16, 14)
-    panel.custom_minimum_size = Vector2(300, 112)
+    panel.custom_minimum_size = Vector2(300, 145)
     layer.add_child(panel)
 
     var col := VBoxContainer.new()
@@ -199,12 +202,16 @@ func _build_hud() -> void:
     reputation_label.text = "REPUTATION: 0"
     col.add_child(reputation_label)
 
+    wanted_label = Label.new()
+    wanted_label.text = "WANTED: NOT WANTED"
+    col.add_child(wanted_label)
+
     day_label = Label.new()
     day_label.text = "NIGHTFALL • LONDON, 1888"
     col.add_child(day_label)
 
     hud_label = Label.new()
-    hud_label.position = Vector2(16, 135)
+    hud_label.position = Vector2(16, 165)
     hud_label.text = "London, 1888 — a city hiding something beneath the fog."
     layer.add_child(hud_label)
 
@@ -258,7 +265,7 @@ func _talk_to_nearest_npc() -> void:
             nearest = npc
 
     if nearest != null:
-        nearest.interact()
+        nearest.call("interact")
     else:
         _show_notice("There is nobody nearby.")
 
@@ -275,7 +282,7 @@ func _on_form_changed(new_form: String) -> void:
     for npc in npcs:
         if is_instance_valid(npc):
             if player.global_position.distance_to(npc.global_position) < 260.0:
-                npc.react_to_player(new_form)
+                npc.call("react_to_player", new_form)
 
     if new_form == "THE ABYSS":
         _show_notice("The shadows answer your call.")
@@ -287,7 +294,7 @@ func _on_form_changed(new_form: String) -> void:
 
 func _on_player_action(action: String) -> void:
     var witnesses := 0
-    var guard_detected := false
+    var guards_alerted := 0
     var nearest_target: Node2D = null
     var nearest_distance := 100.0
 
@@ -306,40 +313,65 @@ func _on_player_action(action: String) -> void:
             continue
 
         var distance := player.global_position.distance_to(npc.global_position)
+        var is_guard := npc.get("occupation") == "GUARD"
 
-        if distance > WITNESS_RADIUS:
-            continue
+        # Penjaga dapat mendeteksi kejahatan sampai 420 px.
+        if action == "CRIME" and is_guard and distance <= GUARD_RADIUS:
+            npc.call("alert_guard", player)
+            guards_alerted += 1
 
+        # Warga selain target aksi dapat menjadi saksi.
         if npc == nearest_target:
             continue
 
-        witnesses += 1
-        npc.react_to_action(action)
-
-        if npc.occupation == "GUARD" and distance <= GUARD_RADIUS:
-            guard_detected = true
+        if distance <= WITNESS_RADIUS:
+            npc.call("react_to_action", action)
+            witnesses += 1
 
     crime_witnesses = witnesses
 
     if action == "CRIME":
-        if witnesses > 0:
+        if witnesses > 0 or guards_alerted > 0:
             reported_crimes += 1
+            _increase_wanted(witnesses, guards_alerted)
 
-        if guard_detected:
-            _show_notice("A GUARD HAS WITNESSED YOUR CRIME!")
-        elif witnesses > 0:
-            _show_notice("Citizens witnessed your actions. They may remember you.")
+            if guards_alerted > 0:
+                _show_notice("A GUARD HAS WITNESSED YOUR CRIME! YOU ARE WANTED!")
+            else:
+                _show_notice("Citizens witnessed your crime. Your identity may be reported.")
         else:
-            _show_notice("No nearby citizens witnessed your actions.")
+            _show_notice("No one witnessed your crime.")
 
     elif action == "HELP":
-        if witnesses > 0:
-            _show_notice("Nearby citizens witnessed your kindness.")
-        else:
-            _show_notice("You helped someone. Your actions matter.")
+        _show_notice("Nearby citizens witnessed your kindness.")
 
     print("PLAYER ACTION: ", action)
     print("WITNESSES: ", witnesses)
+    print("GUARDS ALERTED: ", guards_alerted)
+    print("WANTED SCORE: ", wanted_score)
+
+
+func _increase_wanted(witnesses: int, guards_alerted: int) -> void:
+    wanted_score += witnesses * 10
+    wanted_score += guards_alerted * 25
+
+    wanted_score = clampi(wanted_score, 0, 100)
+
+    _update_wanted_level()
+
+
+func _update_wanted_level() -> void:
+    if wanted_score >= 75:
+        wanted_level = "HIGHLY WANTED"
+    elif wanted_score >= 45:
+        wanted_level = "WANTED"
+    elif wanted_score >= 15:
+        wanted_level = "SUSPECTED"
+    else:
+        wanted_level = "NOT WANTED"
+
+    if is_instance_valid(wanted_label):
+        wanted_label.text = "WANTED: " + wanted_level
 
 
 func _on_reputation_changed(score: int) -> void:
