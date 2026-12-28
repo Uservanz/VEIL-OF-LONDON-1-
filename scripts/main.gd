@@ -88,12 +88,16 @@ func _build_world() -> void:
         npc.name = "NPC_" + str(i + 1)
         npc.position = npc_positions[i]
         npc.set_script(NPCScript)
-
         add_child(npc)
 
         npc.set("npc_name", npc_names[i])
         npc.call("set_occupation", npc_jobs[i])
+
         npc.connect("dialogue_requested", _on_npc_dialogue)
+        npc.connect(
+            "crime_reported",
+            _on_citizen_crime_reported
+        )
 
         npcs.append(npc)
 
@@ -146,14 +150,12 @@ func _build_building(x: float) -> void:
 
 func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
     var polygon := Polygon2D.new()
-
     polygon.polygon = PackedVector2Array([
         Vector2.ZERO,
         Vector2(size.x, 0),
         size,
         Vector2(0, size.y)
     ])
-
     polygon.position = pos
     polygon.color = color
     add_child(polygon)
@@ -226,7 +228,6 @@ func _build_hud() -> void:
 
     left.button_down.connect(func(): player.set_touch_move(-1))
     left.button_up.connect(func(): player.set_touch_move(0))
-
     right.button_down.connect(func(): player.set_touch_move(1))
     right.button_up.connect(func(): player.set_touch_move(0))
 
@@ -234,7 +235,6 @@ func _build_hud() -> void:
     power.pressed.connect(func(): player.use_power())
     form.pressed.connect(func(): player.toggle_form())
     talk.pressed.connect(_talk_to_nearest_npc)
-
     help.pressed.connect(func(): player.perform_help_action())
     crime.pressed.connect(func(): player.perform_crime_action())
 
@@ -315,12 +315,10 @@ func _on_player_action(action: String) -> void:
         var distance := player.global_position.distance_to(npc.global_position)
         var is_guard := npc.get("occupation") == "GUARD"
 
-        # Penjaga dapat mendeteksi kejahatan sampai 420 px.
         if action == "CRIME" and is_guard and distance <= GUARD_RADIUS:
             npc.call("alert_guard", player)
             guards_alerted += 1
 
-        # Warga selain target aksi dapat menjadi saksi.
         if npc == nearest_target:
             continue
 
@@ -331,14 +329,11 @@ func _on_player_action(action: String) -> void:
     crime_witnesses = witnesses
 
     if action == "CRIME":
-        if witnesses > 0 or guards_alerted > 0:
-            reported_crimes += 1
-            _increase_wanted(witnesses, guards_alerted)
-
-            if guards_alerted > 0:
-                _show_notice("A GUARD HAS WITNESSED YOUR CRIME! YOU ARE WANTED!")
-            else:
-                _show_notice("Citizens witnessed your crime. Your identity may be reported.")
+        if guards_alerted > 0:
+            _increase_wanted(25 * guards_alerted)
+            _show_notice("A GUARD HAS WITNESSED YOUR CRIME!")
+        elif witnesses > 0:
+            _show_notice("Citizens witnessed your actions. They may report you.")
         else:
             _show_notice("No one witnessed your crime.")
 
@@ -348,15 +343,42 @@ func _on_player_action(action: String) -> void:
     print("PLAYER ACTION: ", action)
     print("WITNESSES: ", witnesses)
     print("GUARDS ALERTED: ", guards_alerted)
-    print("WANTED SCORE: ", wanted_score)
 
 
-func _increase_wanted(witnesses: int, guards_alerted: int) -> void:
-    wanted_score += witnesses * 10
-    wanted_score += guards_alerted * 25
+func _on_citizen_crime_reported(reporter_name: String) -> void:
+    reported_crimes += 1
+    _increase_wanted(15)
 
-    wanted_score = clampi(wanted_score, 0, 100)
+    _show_notice(
+        reporter_name + " reported your crime to the authorities!"
+    )
 
+    print("CRIME REPORTED BY: ", reporter_name)
+
+    # Laporan warga memanggil penjaga terdekat.
+    var nearest_guard: Node2D = null
+    var nearest_distance := GUARD_RADIUS
+
+    for npc in npcs:
+        if not is_instance_valid(npc):
+            continue
+
+        if npc.get("occupation") != "GUARD":
+            continue
+
+        var distance := player.global_position.distance_to(npc.global_position)
+
+        if distance <= nearest_distance:
+            nearest_distance = distance
+            nearest_guard = npc
+
+    if nearest_guard != null:
+        nearest_guard.call("alert_guard", player)
+        _show_notice("THE AUTHORITIES ARE COMING! YOU ARE WANTED!")
+
+
+func _increase_wanted(amount: int) -> void:
+    wanted_score = clampi(wanted_score + amount, 0, 100)
     _update_wanted_level()
 
 
