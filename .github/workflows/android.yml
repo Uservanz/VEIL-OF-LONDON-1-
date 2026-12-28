@@ -40,39 +40,45 @@ jobs:
 
       - name: Check project files
         run: |
-          echo "Checking Godot project..."
+          test -f project.godot
+          test -f export_presets.cfg
+          test -f scenes/main.tscn
 
-          test -f project.godot || {
-            echo "ERROR: project.godot tidak ditemukan."
-            exit 1
-          }
+          grep -q 'name="Android"' export_presets.cfg
 
-          test -f export_presets.cfg || {
-            echo "ERROR: export_presets.cfg tidak ditemukan."
-            exit 1
-          }
+          echo "Project files OK."
 
-          test -f scenes/main.tscn || {
-            echo "ERROR: scenes/main.tscn tidak ditemukan."
-            find scenes -maxdepth 3 -type f
-            exit 1
-          }
+      - name: Enable Android texture compression
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
 
-          grep -q 'name="Android"' export_presets.cfg || {
-            echo "ERROR: Preset Android tidak ditemukan."
-            exit 1
-          }
+          path = Path("project.godot")
+          content = path.read_text()
 
-          echo "Semua file utama ditemukan."
+          setting = "textures/vram_compression/import_etc2_astc=true"
+
+          if setting not in content:
+              if "[rendering]" not in content:
+                  content += "\n[rendering]\n"
+              else:
+                  content = content.replace(
+                      "[rendering]",
+                      "[rendering]\n" + setting,
+                      1
+                  )
+
+              path.write_text(content)
+
+          print("ETC2/ASTC compression enabled.")
+          PY
 
       - name: Install Godot 4.4.1
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
 
           unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
-
           chmod +x Godot_v4.4.1-stable_linux.x86_64
-
           sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
 
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
@@ -111,6 +117,9 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
+          test -d "$ANDROID_HOME/platform-tools"
+          test -f "$HOME/.android/debug.keystore"
+
       - name: Import Godot project
         run: |
           godot --headless --editor --path "$GITHUB_WORKSPACE" --import
@@ -119,7 +128,7 @@ jobs:
         run: |
           mkdir -p build
 
-          godot --headless \
+          godot --headless --verbose \
             --path "$GITHUB_WORKSPACE" \
             --export-debug "Android" \
             "$GITHUB_WORKSPACE/build/VEIL_OF_LONDON.apk"
@@ -127,6 +136,7 @@ jobs:
           test -s build/VEIL_OF_LONDON.apk
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: VEIL-OF-LONDON-APK
