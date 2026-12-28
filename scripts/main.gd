@@ -4,7 +4,7 @@ extends Node2D
 const PlayerScript = preload("res://scripts/player.gd")
 const NPCScript = preload("res://scripts/npc.gd")
 
-const WORLD_WIDTH := 2200.0
+const WORLD_WIDTH := 3300.0
 const FLOOR_Y := 454.0
 
 const WITNESS_RADIUS := 300.0
@@ -39,6 +39,12 @@ var escape_progress := 0
 var escape_alert_timer := 0.0
 var escape_guard_alert := false
 
+var interior_button: Button
+var is_inside_interior := false
+var saved_exterior_position := Vector2(470, FLOOR_Y)
+const HOUSE_DOOR_POSITION := Vector2(470, FLOOR_Y)
+const INTERIOR_ENTRY_POSITION := Vector2(2460, FLOOR_Y)
+
 var hud_label: Label
 var status_label: Label
 var reputation_label: Label
@@ -67,6 +73,7 @@ func _ready() -> void:
 	randomize()
 	_build_world()
 	_build_jail()
+	_build_interior()
 	_build_player()
 	_build_hud()
 
@@ -340,6 +347,56 @@ func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 	add_child(polygon)
 
 
+func _build_interior() -> void:
+	# A small Victorian home interior, placed beyond the city map.
+	_add_rect(Vector2(2400, 105), Vector2(820, 350), Color("#211D25"))
+	_add_rect(Vector2(2400, 105), Vector2(820, 12), Color("#51404A"))
+	_add_rect(Vector2(2400, 105), Vector2(12, 350), Color("#51404A"))
+	_add_rect(Vector2(3208, 105), Vector2(12, 350), Color("#51404A"))
+	_add_rect(Vector2(2400, 445), Vector2(820, 10), Color("#51404A"))
+	_add_rect(Vector2(2400, 455), Vector2(820, 90), Color("#302630"))
+
+	# Tall windows and warm interior lighting.
+	for wx in [2500.0, 2580.0]:
+		_add_rect(Vector2(wx, 165), Vector2(58, 105), Color("#101725"))
+		_add_rect(Vector2(wx + 27, 165), Vector2(4, 105), Color("#8B7054"))
+		_add_rect(Vector2(wx, 215), Vector2(58, 4), Color("#8B7054"))
+		_add_rect(Vector2(wx + 8, 174), Vector2(42, 86), Color("#B77B42", 0.35))
+
+	# Fireplace, bookcase, and table.
+	_add_rect(Vector2(2740, 285), Vector2(130, 160), Color("#17141B"))
+	_add_rect(Vector2(2755, 305), Vector2(100, 118), Color("#090B12"))
+	_add_rect(Vector2(2780, 350), Vector2(50, 73), Color("#A65D32"))
+	_add_rect(Vector2(2940, 165), Vector2(145, 175), Color("#3B2928"))
+	for shelf_y in [205.0, 250.0, 295.0]:
+		_add_rect(Vector2(2940, shelf_y), Vector2(145, 5), Color("#806044"))
+	for i in range(12):
+		var book_x := 2948.0 + float(i % 6) * 22.0
+		var book_y := 176.0 + float(i / 6) * 45.0
+		_add_rect(Vector2(book_x, book_y), Vector2(12, 27), [Color("#75413D"), Color("#42515A"), Color("#8B714A")][i % 3])
+
+	_add_rect(Vector2(2600, 350), Vector2(180, 12), Color("#604334"))
+	_add_rect(Vector2(2612, 362), Vector2(10, 83), Color("#3B2928"))
+	_add_rect(Vector2(2758, 362), Vector2(10, 83), Color("#3B2928"))
+	_add_rect(Vector2(2665, 315), Vector2(48, 35), Color("#B18B58"))
+
+	var floor_body := StaticBody2D.new()
+	floor_body.position = Vector2(2800, FLOOR_Y + 18.0)
+	add_child(floor_body)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(820, 48)
+	collision.shape = shape
+	floor_body.add_child(collision)
+
+	var room_label := Label.new()
+	room_label.text = "THE OLD MERCHANT'S HOME"
+	room_label.position = Vector2(2630, 125)
+	room_label.add_theme_color_override("font_color", Color("#D7B889"))
+	room_label.add_theme_font_size_override("font_size", 16)
+	add_child(room_label)
+
+
 func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.name = "Player"
@@ -408,6 +465,9 @@ func _build_hud() -> void:
 	var talk := _make_button(layer, "TALK", Vector2(700, 340), Vector2(110, 64))
 	var help := _make_button(layer, "HELP", Vector2(460, 340), Vector2(105, 64))
 	var crime := _make_button(layer, "CRIME", Vector2(575, 340), Vector2(110, 64))
+	interior_button = _make_button(layer, "ENTER", Vector2(600, 250), Vector2(140, 58))
+	interior_button.visible = false
+	interior_button.pressed.connect(_toggle_house_interior)
 	escape_button = _make_button(layer, "SEARCH", Vector2(600, 250), Vector2(140, 58))
 	escape_button.visible = false
 	escape_button.pressed.connect(_attempt_prison_escape)
@@ -711,6 +771,24 @@ func _show_notice(message: String) -> void:
 	notice_time = 4.0
 
 
+func _toggle_house_interior() -> void:
+	if is_arrested:
+		return
+
+	if not is_inside_interior:
+		saved_exterior_position = player.global_position
+		is_inside_interior = true
+		player.global_position = INTERIOR_ENTRY_POSITION
+		_show_notice("You entered an old merchant's home.")
+	else:
+		is_inside_interior = false
+		player.global_position = saved_exterior_position
+		_show_notice("You stepped back into the London streets.")
+
+	player.velocity = Vector2.ZERO
+	interior_button.visible = false
+
+
 func _attempt_prison_escape() -> void:
 	if not is_arrested:
 		return
@@ -759,6 +837,13 @@ func _process(delta: float) -> void:
 	world_time += delta
 	_update_prison_guard()
 
+	if is_inside_interior:
+		interior_button.text = "EXIT"
+		interior_button.visible = not is_arrested and player.global_position.distance_to(INTERIOR_ENTRY_POSITION) < 95.0
+	else:
+		interior_button.text = "ENTER"
+		interior_button.visible = not is_arrested and player.global_position.distance_to(HOUSE_DOOR_POSITION) < 95.0
+
 	if is_arrested:
 		arrest_timer -= delta
 		arrest_label.text = "STATUS: IN PRISON (" + str(ceili(arrest_timer)) + "s) • SEARCH " + str(escape_progress) + "/4"
@@ -782,7 +867,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 2300, 540), Color("#090D19"))
+	draw_rect(Rect2(0, 0, WORLD_WIDTH, 540), Color("#090D19"))
 
 	draw_circle(Vector2(1550, 85), 34, Color("#D9D5C5", 0.85))
 	draw_circle(Vector2(1562, 76), 31, Color("#090D19"))
