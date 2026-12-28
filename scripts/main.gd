@@ -17,6 +17,7 @@ const CITY_RETURN_POSITION := Vector2(130, FLOOR_Y)
 
 var player: CharacterBody2D
 var npcs: Array[Node2D] = []
+var discovered_clues: Array[String] = []
 var lamp_positions: Array[Vector2] = []
 
 var world_time := 0.0
@@ -133,6 +134,7 @@ func _build_world() -> void:
 
 		npc.connect("dialogue_requested", _on_npc_dialogue)
 		npc.connect("crime_reported", _on_citizen_crime_reported)
+		npc.connect("special_interaction", _on_special_interaction)
 
 		npcs.append(npc)
 
@@ -418,6 +420,7 @@ func _build_interior() -> void:
 	house_merchant.call("set_occupation", "MERCHANT")
 	house_merchant.connect("dialogue_requested", _on_npc_dialogue)
 	house_merchant.connect("crime_reported", _on_citizen_crime_reported)
+	house_merchant.connect("special_interaction", _on_special_interaction)
 	npcs.append(house_merchant)
 
 
@@ -575,6 +578,16 @@ func _talk_to_nearest_npc() -> void:
 
 func _on_npc_dialogue(character_name: String, dialogue: String) -> void:
 	_show_notice(character_name + ": " + dialogue)
+
+
+
+func _on_special_interaction(role: String, message: String) -> void:
+	if discovered_clues.has(role):
+		_show_notice("You have already learned this character's clue.")
+		return
+
+	discovered_clues.append(role)
+	_show_notice(message + "  Clues discovered: " + str(discovered_clues.size()) + "/5")
 
 
 func _on_npc_nearby(message: String) -> void:
