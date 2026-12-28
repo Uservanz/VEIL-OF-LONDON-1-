@@ -25,11 +25,16 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-            ndk;23.2.8568313
+          accept-android-sdk-licenses: false
+
+      - name: Accept licenses and install SDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;23.2.8568313"
 
       - name: Extract game project
         run: |
@@ -121,6 +126,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GODOT-BUILD-LOGS
-          path: |
-            ~/.config/godot/editor_settings-4.4.tres
+          path: ~/.config/godot/editor_settings-4.4.tres
           if-no-files-found: ignore
