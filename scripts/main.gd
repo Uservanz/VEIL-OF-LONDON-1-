@@ -2,140 +2,143 @@
 extends Node2D
 
 const PlayerScript = preload("res://scripts/player.gd")
+const NPCScript = preload("res://scripts/npc.gd")
+
+const WORLD_WIDTH := 2200.0
+const FLOOR_Y := 454.0
 
 var player: CharacterBody2D
-var camera: Camera2D
-
-var npc_positions := [
-	Vector2(390, 434),
-	Vector2(690, 434),
-	Vector2(1040, 434),
-	Vector2(1390, 434)
-]
-
-var npcs: Array[Node2D] = []
+var lamp_positions: Array[Vector2] = []
 var world_time := 0.0
-
-var status := "CITIZEN"
-var notice := "London, 1888 — a city hiding something beneath the fog."
 var notice_time := 6.0
+var status := "CITIZEN"
 
 var hud_label: Label
 var status_label: Label
 var day_label: Label
 
-var action_button: Button
-var left_button: Button
-var right_button: Button
-var run_button: Button
-var jump_button: Button
-var attack_button: Button
-
 
 func _ready() -> void:
+	randomize()
 	_build_world()
 	_build_player()
 	_build_hud()
-	_update_hud()
 
 
 func _build_world() -> void:
 	var floor_body := StaticBody2D.new()
-	floor_body.name = "StreetFloor"
-	floor_body.position = Vector2(850, 454)
+	floor_body.position = Vector2(WORLD_WIDTH / 2.0, FLOOR_Y + 18.0)
 	add_child(floor_body)
 
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(2200, 48)
-	shape.shape = rect
-	floor_body.add_child(shape)
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(WORLD_WIDTH, 48.0)
+	collision.shape = shape
+	floor_body.add_child(collision)
 
-	for x in range(-100, 1900, 240):
-		var building := Polygon2D.new()
+	for x in range(-100, 2300, 240):
+		_build_building(float(x))
 
-		building.polygon = PackedVector2Array([
-			Vector2(0, 0),
-			Vector2(180, 0),
-			Vector2(180, randf_range(120, 230)),
-			Vector2(0, randf_range(120, 230))
-		])
+	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 110), Color("#191B25"))
+	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 8), Color("#393743"))
 
-		building.position = Vector2(
-			x,
-			454 - building.polygon[2].y
+	for x in range(0, 2300, 42):
+		_add_rect(
+			Vector2(float(x), 445.0 + randf_range(0.0, 5.0)),
+			Vector2(28, 4),
+			Color("#343440")
 		)
 
-		building.color = Color(0.10, 0.12, 0.18)
-		add_child(building)
-
-		for wx in range(20, 160, 42):
-			for wy in range(25, 170, 48):
-				var window := Polygon2D.new()
-
-				window.polygon = PackedVector2Array([
-					Vector2(0, 0),
-					Vector2(12, 0),
-					Vector2(12, 18),
-					Vector2(0, 18)
-				])
-
-				window.position = building.position + Vector2(wx, wy)
-				window.color = Color(0.72, 0.57, 0.30, 0.65) if randf() > 0.3 else Color(0.05, 0.07, 0.12)
-
-				add_child(window)
-
-		var lamp := Polygon2D.new()
-		lamp.polygon = PackedVector2Array([
-			Vector2(-3, -30),
-			Vector2(3, -30),
-			Vector2(3, 0),
-			Vector2(-3, 0)
-		])
-
-		lamp.position = Vector2(x + 205, 425)
-		lamp.color = Color(0.35, 0.31, 0.25)
-		add_child(lamp)
-
-		var glow := Polygon2D.new()
-		glow.polygon = PackedVector2Array([
-			Vector2(-8, -38),
-			Vector2(8, -38),
-			Vector2(8, -22),
-			Vector2(-8, -22)
-		])
-
-		glow.position = lamp.position + Vector2(0, -12)
-		glow.color = Color(1.0, 0.72, 0.32, 0.85)
-		add_child(glow)
+	var npc_positions := [
+		Vector2(390, FLOOR_Y),
+		Vector2(690, FLOOR_Y),
+		Vector2(1040, FLOOR_Y),
+		Vector2(1390, FLOOR_Y)
+	]
 
 	for i in range(npc_positions.size()):
 		var npc := Node2D.new()
+		npc.name = "NPC_" + str(i + 1)
 		npc.position = npc_positions[i]
-		npc.set_script(preload("res://scripts/npc.gd"))
+		npc.set_script(NPCScript)
 		add_child(npc)
-		npcs.append(npc)
+
+
+func _build_building(x: float) -> void:
+	var height := randf_range(145.0, 225.0)
+	var width := 180.0
+	var top := FLOOR_Y - height
+
+	_add_rect(Vector2(x, top), Vector2(width, height), Color("#171A25"))
+
+	var roof := Polygon2D.new()
+	roof.polygon = PackedVector2Array([
+		Vector2(-10, 0),
+		Vector2(30, -22),
+		Vector2(80, -22),
+		Vector2(110, -38),
+		Vector2(145, -22),
+		Vector2(190, 0)
+	])
+	roof.position = Vector2(x, top)
+	roof.color = Color("#10121B")
+	add_child(roof)
+
+	_add_rect(Vector2(x + 5, top + 8), Vector2(width - 10, 4), Color("#393442"))
+
+	for wx in range(20, 160, 42):
+		for wy in range(25, int(height) - 25, 48):
+			var window_color := Color("#C18A43", 0.75)
+			if randf() > 0.65:
+				window_color = Color("#080C16")
+
+			_add_rect(Vector2(x + wx, top + wy), Vector2(13, 20), window_color)
+			_add_rect(Vector2(x + wx + 5, top + wy), Vector2(2, 20), Color("#27232B"))
+			_add_rect(Vector2(x + wx, top + wy + 9), Vector2(13, 2), Color("#27232B"))
+
+	_add_rect(Vector2(x + 75, FLOOR_Y - 42), Vector2(25, 42), Color("#090B12"))
+	_add_rect(Vector2(x + 77, FLOOR_Y - 40), Vector2(21, 38), Color("#30242B"))
+
+	var lamp_x := x + 205.0
+	var lamp_pos := Vector2(lamp_x, FLOOR_Y - 29.0)
+	lamp_positions.append(lamp_pos)
+
+	_add_rect(Vector2(lamp_x - 2, FLOOR_Y - 59), Vector2(4, 30), Color("#51483C"))
+	_add_rect(Vector2(lamp_x - 9, FLOOR_Y - 69), Vector2(18, 12), Color("#26232A"))
+	_add_rect(Vector2(lamp_x - 6, FLOOR_Y - 66), Vector2(12, 7), Color("#E8AD55"))
+	_add_rect(Vector2(lamp_x - 11, FLOOR_Y - 71), Vector2(22, 3), Color("#62513B"))
+
+
+func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
+	var polygon := Polygon2D.new()
+	polygon.polygon = PackedVector2Array([
+		Vector2.ZERO,
+		Vector2(size.x, 0),
+		size,
+		Vector2(0, size.y)
+	])
+	polygon.position = pos
+	polygon.color = color
+	add_child(polygon)
 
 
 func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.name = "Player"
-	player.position = Vector2(130, 430)
+	player.position = Vector2(130, FLOOR_Y)
 	player.set_script(PlayerScript)
-
 	add_child(player)
 
 	player.npc_nearby.connect(_on_npc_nearby)
 	player.form_changed.connect(_on_form_changed)
 
-	camera = Camera2D.new()
+	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 5.0
 	camera.limit_left = 0
-	camera.limit_right = 1900
+	camera.limit_right = int(WORLD_WIDTH)
 	camera.limit_top = 0
 	camera.limit_bottom = 540
-
 	player.add_child(camera)
 
 
@@ -152,97 +155,42 @@ func _build_hud() -> void:
 	panel.add_child(col)
 
 	status_label = Label.new()
+	status_label.text = "IDENTITY: " + status
 	status_label.add_theme_font_size_override("font_size", 20)
 	col.add_child(status_label)
 
 	day_label = Label.new()
-	day_label.text = "NIGHTFALL  •  LONDON, 1888"
+	day_label.text = "NIGHTFALL • LONDON, 1888"
 	col.add_child(day_label)
 
 	hud_label = Label.new()
 	hud_label.position = Vector2(16, 108)
-	hud_label.add_theme_font_size_override("font_size", 14)
-	hud_label.text = notice
+	hud_label.text = "London, 1888 — a city hiding something beneath the fog."
 	layer.add_child(hud_label)
 
-	left_button = _make_button(
-		layer, "◀", Vector2(22, 430), Vector2(76, 76)
-	)
+	var left := _make_button(layer, "◀", Vector2(22, 430), Vector2(76, 76))
+	var right := _make_button(layer, "▶", Vector2(108, 430), Vector2(76, 76))
+	var jump := _make_button(layer, "JUMP", Vector2(735, 430), Vector2(82, 76))
+	var power := _make_button(layer, "POWER", Vector2(825, 430), Vector2(112, 76))
+	var form := _make_button(layer, "FORM", Vector2(826, 340), Vector2(110, 64))
 
-	right_button = _make_button(
-		layer, "▶", Vector2(108, 430), Vector2(76, 76)
-	)
-
-	run_button = _make_button(
-		layer, "RUN", Vector2(194, 430), Vector2(76, 76)
-	)
-
-	jump_button = _make_button(
-		layer, "JUMP", Vector2(735, 430), Vector2(82, 76)
-	)
-
-	attack_button = _make_button(
-		layer, "POWER", Vector2(825, 430), Vector2(112, 76)
-	)
-
-	action_button = _make_button(
-		layer, "FORM", Vector2(826, 340), Vector2(110, 64)
-	)
-
-	left_button.button_down.connect(
-		func(): player.set_touch_move(-1)
-	)
-
-	left_button.button_up.connect(
-		func(): player.set_touch_move(0)
-	)
-
-	right_button.button_down.connect(
-		func(): player.set_touch_move(1)
-	)
-
-	right_button.button_up.connect(
-		func(): player.set_touch_move(0)
-	)
-
-	run_button.button_down.connect(
-		func(): player.set_touch_sprint(true)
-	)
-
-	run_button.button_up.connect(
-		func(): player.set_touch_sprint(false)
-	)
-
-	jump_button.button_down.connect(
-		func(): player.request_jump()
-	)
-
-	attack_button.button_down.connect(
-		func(): player.use_power()
-	)
-
-	action_button.pressed.connect(
-		func(): player.toggle_form()
-	)
+	left.button_down.connect(func(): player.set_touch_move(-1))
+	left.button_up.connect(func(): player.set_touch_move(0))
+	right.button_down.connect(func(): player.set_touch_move(1))
+	right.button_up.connect(func(): player.set_touch_move(0))
+	jump.pressed.connect(func(): player.request_jump())
+	power.pressed.connect(func(): player.use_power())
+	form.pressed.connect(func(): player.toggle_form())
 
 
-func _make_button(
-	parent: Node,
-	label_text: String,
-	pos: Vector2,
-	button_size: Vector2
-) -> Button:
+func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: Vector2) -> Button:
 	var button := Button.new()
-
 	button.text = label_text
 	button.position = pos
 	button.size = button_size
-
 	button.add_theme_font_size_override("font_size", 18)
 	button.modulate = Color(0.82, 0.88, 1.0, 0.92)
-
 	parent.add_child(button)
-
 	return button
 
 
@@ -252,53 +200,84 @@ func _on_npc_nearby(message: String) -> void:
 
 func _on_form_changed(new_form: String) -> void:
 	status = new_form
-	_update_hud()
+	status_label.text = "IDENTITY: " + status
 
 	if new_form == "THE ABYSS":
-		_show_notice("The shadows answer. Your silhouette is no longer human.")
+		_show_notice("The shadows answer your call.")
 	elif new_form == "THE RADIANT":
-		_show_notice("A pulse of light awakens inside you.")
+		_show_notice("Radiant light awakens inside you.")
 	else:
-		_show_notice("You return to an ordinary human form.")
+		_show_notice("You return to your ordinary form.")
 
 
 func _show_notice(message: String) -> void:
-	notice = message
+	hud_label.text = message
 	notice_time = 4.0
-
-	if is_instance_valid(hud_label):
-		hud_label.text = notice
-
-
-func _update_hud() -> void:
-	if is_instance_valid(status_label):
-		status_label.text = "IDENTITY: " + status
 
 
 func _process(delta: float) -> void:
 	world_time += delta
 	notice_time -= delta
 
-	if notice_time <= 0 and is_instance_valid(hud_label):
+	if notice_time <= 0:
 		hud_label.text = "Explore freely • FORM changes your nature • POWER uses your ability"
 
-	if is_instance_valid(day_label):
-		day_label.text = (
-			"NIGHTFALL" if sin(world_time * 0.08) < 0.2 else "LATE EVENING"
-		) + "  •  LONDON, 1888"
+	if sin(world_time * 0.08) >= 0.2:
+		day_label.text = "LATE EVENING • LONDON, 1888"
+	else:
+		day_label.text = "NIGHTFALL • LONDON, 1888"
 
 	queue_redraw()
 
 
 func _draw() -> void:
-	for i in range(5):
-		var y := 300.0 + i * 34.0 + sin(world_time * 0.25 + i) * 7.0
+	draw_rect(Rect2(0, 0, 2300, 540), Color("#090D19"))
+
+	# Moon
+	draw_circle(Vector2(1550, 85), 34, Color("#D9D5C5", 0.85))
+	draw_circle(Vector2(1562, 76), 31, Color("#090D19"))
+
+	# Stars
+	for i in range(35):
+		var sx := float((i * 137) % 1900)
+		var sy := float((i * 71) % 240)
+		draw_circle(Vector2(sx, sy), 1.2, Color(0.8, 0.83, 0.9, 0.45))
+
+	# Gas lamp glow
+	for i in range(lamp_positions.size()):
+		var lamp := lamp_positions[i]
+		var flicker := 0.85 + sin(world_time * 8.0 + i) * 0.08
+
+		draw_circle(
+			lamp + Vector2(0, -35),
+			31.0 * flicker,
+			Color(1.0, 0.65, 0.25, 0.07)
+		)
+
+		draw_circle(
+			lamp + Vector2(0, -35),
+			15.0 * flicker,
+			Color(1.0, 0.72, 0.38, 0.10)
+		)
+
+	# Rain
+	for i in range(100):
+		var rx := fposmod(float(i * 83) + world_time * 150.0, 2300.0)
+		var ry := fposmod(float(i * 47) + world_time * 240.0, 540.0)
+
+		draw_line(
+			Vector2(rx, ry),
+			Vector2(rx - 5, ry + 13),
+			Color(0.58, 0.67, 0.82, 0.20),
+			1.0
+		)
+
+	# Moving fog
+	for i in range(8):
+		var y := 310.0 + float(i) * 23.0
+		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, 2500.0)
 
 		draw_rect(
-			Rect2(
-				Vector2(fmod(world_time * 12 + i * 220, 2100) - 150, y),
-				Vector2(260, 12)
-			),
-			Color(0.65, 0.72, 0.84, 0.035),
-			true
+			Rect2(Vector2(drift - 300.0, y + sin(world_time + i) * 5.0), Vector2(340, 15)),
+			Color(0.68, 0.74, 0.86, 0.055)
 		)
