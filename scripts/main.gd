@@ -58,13 +58,21 @@ var npc_names := [
 	"Thomas Blackwood",
 	"Arthur Whitmore",
 	"Edmund Graves",
-	"William Ashford"
+	"William Ashford",
+	"Lady Eleanor",
+	"The Hollow King",
+	"The Red Veil",
+	"The Pale Surgeon"
 ]
 
 var npc_jobs := [
 	"WORKER",
 	"MERCHANT",
 	"GUARD",
+	"DOCTOR",
+	"NOBLE",
+	"NOBLE",
+	"MERCHANT",
 	"DOCTOR"
 ]
 
@@ -106,7 +114,11 @@ func _build_world() -> void:
 		Vector2(390, FLOOR_Y),
 		Vector2(690, FLOOR_Y),
 		Vector2(1040, FLOOR_Y),
-		Vector2(1390, FLOOR_Y)
+		Vector2(1390, FLOOR_Y),
+		Vector2(850, FLOOR_Y),
+		Vector2(1220, FLOOR_Y),
+		Vector2(1510, FLOOR_Y),
+		Vector2(2260, FLOOR_Y)
 	]
 
 	for i in range(npc_positions.size()):
