@@ -32,6 +32,11 @@ var clothes := Color(0.32, 0.25, 0.22)
 var escape_direction := 1.0
 var escape_time := 0.0
 
+var guard_alerted := false
+var guard_target: Node2D = null
+var guard_alert_time := 0.0
+var guard_speed := 65.0
+
 var dialogues := {
     "CALM": [
         "Good evening, stranger.",
@@ -75,7 +80,6 @@ func set_personality() -> void:
         "SHY",
         "SUSPICIOUS"
     ]
-
     personality = personalities.pick_random()
 
 
@@ -102,17 +106,10 @@ func react_to_player(form: String) -> void:
 
     if form == "THE ABYSS":
         fear = minf(fear + 20.0, 100.0)
-        mood = "AFRAID"
-
     elif form == "THE RADIANT":
         trust = minf(trust + 10.0, 100.0)
-        mood = "CURIOUS"
 
-    else:
-        update_mood()
-
-    mood_changed.emit(mood)
-    queue_redraw()
+    update_mood()
 
 
 func react_to_action(action: String) -> void:
@@ -141,7 +138,7 @@ func react_to_action(action: String) -> void:
 
 
 func update_mood() -> void:
-    var old_mood = mood
+    var old_mood := mood
 
     if fear >= 40.0:
         mood = "AFRAID"
@@ -169,9 +166,7 @@ func interact() -> void:
     update_mood()
 
     var available_dialogues = dialogues.get(mood, dialogues["CALM"])
-    var selected_dialogue = available_dialogues.pick_random()
-
-    dialogue_requested.emit(npc_name, selected_dialogue)
+    dialogue_requested.emit(npc_name, available_dialogues.pick_random())
 
 
 func end_interaction() -> void:
@@ -186,20 +181,68 @@ func get_memory_summary() -> String:
     ]
 
 
+# GUARD SYSTEM
+
+func alert_guard(target: Node2D) -> void:
+    if occupation != "GUARD":
+        return
+
+    if not is_instance_valid(target):
+        return
+
+    guard_target = target
+    guard_alerted = true
+    guard_alert_time = 15.0
+
+    mood = "SUSPICIOUS"
+    mood_changed.emit(mood)
+    queue_redraw()
+
+
+func stop_guard_alert() -> void:
+    guard_alerted = false
+    guard_target = null
+    guard_alert_time = 0.0
+
+
+func update_guard(delta: float) -> void:
+    if not guard_alerted:
+        return
+
+    if not is_instance_valid(guard_target):
+        stop_guard_alert()
+        return
+
+    guard_alert_time -= delta
+
+    if guard_alert_time <= 0.0:
+        stop_guard_alert()
+        return
+
+    var distance := global_position.distance_to(guard_target.global_position)
+
+    if distance > 420.0:
+        stop_guard_alert()
+        return
+
+    if distance > 38.0:
+        var direction := signf(guard_target.global_position.x - global_position.x)
+        position.x += direction * guard_speed * delta
+
+
 func _process(delta: float) -> void:
     walk_clock += delta
     routine_clock += delta
 
-    if reaction_time > 0.0:
-        reaction_time = maxf(reaction_time - delta, 0.0)
-
-    if escape_time > 0.0:
+    if guard_alerted:
+        update_guard(delta)
+    elif escape_time > 0.0:
         escape_time -= delta
-
         if not is_interacting:
             position.x += escape_direction * movement_speed * 2.0 * delta
-
-    elif reaction_time <= 0.0 and not is_interacting:
+    elif reaction_time > 0.0:
+        reaction_time = maxf(reaction_time - delta, 0.0)
+    elif not is_interacting:
         update_routine(delta)
 
     queue_redraw()
@@ -217,18 +260,11 @@ func update_routine(delta: float) -> void:
             "WALKING":
                 routine = "WORKING"
 
-    match routine:
-        "WORKING":
-            pass
+    if routine == "WALKING":
+        position.x += wander_direction * movement_speed * delta
 
-        "RESTING":
-            pass
-
-        "WALKING":
-            position.x += wander_direction * movement_speed * delta
-
-            if absf(position.x - home_x) >= 65.0:
-                wander_direction *= -1.0
+        if absf(position.x - home_x) >= 65.0:
+            wander_direction *= -1.0
 
 
 func _draw() -> void:
@@ -243,42 +279,18 @@ func _draw() -> void:
     elif mood == "SUSPICIOUS":
         body_color = Color(0.30, 0.24, 0.16)
 
-    # Head
-    draw_rect(
-        Rect2(-7, -36, 14, 13),
-        Color(0.68, 0.49, 0.36)
-    )
+    draw_rect(Rect2(-7, -36, 14, 13), Color(0.68, 0.49, 0.36))
+    draw_rect(Rect2(-9, -23, 18, 19), body_color)
 
-    # Body
-    draw_rect(
-        Rect2(-9, -23, 18, 19),
-        body_color
-    )
+    draw_rect(Rect2(-10, -40, 20, 5), Color(0.08, 0.07, 0.08))
+    draw_rect(Rect2(-7, -46, 14, 7), Color(0.08, 0.07, 0.08))
 
-    # Hat
-    draw_rect(
-        Rect2(-10, -40, 20, 5),
-        Color(0.08, 0.07, 0.08)
-    )
+    draw_rect(Rect2(-8, -4, 6, 4), Color(0.12, 0.10, 0.10))
+    draw_rect(Rect2(2, -4, 6, 4), Color(0.12, 0.10, 0.10))
 
-    draw_rect(
-        Rect2(-7, -46, 14, 7),
-        Color(0.08, 0.07, 0.08)
-    )
-
-    # Legs
-    draw_rect(
-        Rect2(-8, -4, 6, 4),
-        Color(0.12, 0.10, 0.10)
-    )
-
-    draw_rect(
-        Rect2(2, -4, 6, 4),
-        Color(0.12, 0.10, 0.10)
-    )
-
-    # Mood indicator
-    if mood == "AFRAID":
+    if guard_alerted:
+        draw_circle(Vector2(0, -53), 4, Color(1.0, 0.15, 0.12))
+    elif mood == "AFRAID":
         draw_circle(Vector2(0, -53), 3, Color(0.9, 0.25, 0.2))
     elif mood == "CURIOUS":
         draw_circle(Vector2(0, -53), 3, Color(0.95, 0.82, 0.35))
