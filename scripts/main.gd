@@ -80,12 +80,13 @@ var npc_jobs := [
 
 func _ready() -> void:
 	randomize()
+	# Build the HUD first so a later world-startup error cannot leave a blank screen.
+	_build_hud()
 	_build_background()
 	_build_world()
 	_build_jail()
 	_build_interior()
 	_build_player()
-	_build_hud()
 
 
 func _build_background() -> void:
