@@ -22,15 +22,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: false
-
-      - name: Accept licenses and install SDK
+      - name: Configure Android SDK
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager --install \
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager tidak ditemukan."
+            exit 1
+          fi
+
+          echo "Menggunakan: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
@@ -121,10 +127,12 @@ jobs:
           name: VEIL-OF-LONDON-APK
           path: build/VEIL_OF_LONDON.apk
 
-      - name: Upload diagnostic logs
+      - name: Upload diagnostic files
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: GODOT-BUILD-LOGS
-          path: ~/.config/godot/editor_settings-4.4.tres
+          path: |
+            ~/.config/godot/editor_settings-4.4.tres
+            ${{ runner.temp }}/game
           if-no-files-found: ignore
