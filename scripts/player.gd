@@ -3,6 +3,8 @@ extends CharacterBody2D
 
 signal npc_nearby(message: String)
 signal form_changed(new_form: String)
+signal action_performed(action: String)
+signal reputation_changed(score: int)
 
 const WALK_SPEED := 190.0
 const RUN_SPEED := 285.0
@@ -19,6 +21,9 @@ var facing := 1
 var power_cooldown := 0.0
 var nearby_cooldown := 0.0
 var power_flash := 0.0
+var action_cooldown := 0.0
+
+var reputation_score := 0
 
 var animation_time := 0.0
 var movement_blend := 0.0
@@ -69,12 +74,12 @@ func _physics_process(delta: float) -> void:
 	var target_speed := RUN_SPEED if sprinting else WALK_SPEED
 
 	velocity.x = direction * target_speed
-
 	move_and_slide()
 
 	power_cooldown = maxf(0.0, power_cooldown - delta)
 	nearby_cooldown = maxf(0.0, nearby_cooldown - delta)
 	power_flash = maxf(0.0, power_flash - delta)
+	action_cooldown = maxf(0.0, action_cooldown - delta)
 
 	if Input.is_action_just_pressed("ui_accept"):
 		request_jump()
@@ -134,6 +139,52 @@ func use_power() -> void:
 	queue_redraw()
 
 
+func perform_help_action() -> void:
+	_perform_social_action("HELP", 10)
+
+
+func perform_crime_action() -> void:
+	_perform_social_action("CRIME", -10)
+
+
+func _perform_social_action(action: String, amount: int) -> void:
+	if action_cooldown > 0.0:
+		return
+
+	var nearest_npc: Node2D = null
+	var nearest_distance := 100.0
+
+	for npc in get_parent().get_children():
+		if npc.has_method("react_to_action"):
+			var distance := global_position.distance_to(npc.global_position)
+
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest_npc = npc
+
+	if nearest_npc == null:
+		npc_nearby.emit("No citizen nearby.")
+		return
+
+	nearest_npc.react_to_action(action)
+
+	reputation_score = clampi(
+		reputation_score + amount,
+		-100,
+		100
+	)
+
+	reputation_changed.emit(reputation_score)
+	action_performed.emit(action)
+
+	action_cooldown = 3.0
+
+	if action == "HELP":
+		npc_nearby.emit("You helped a citizen. Reputation increased.")
+	else:
+		npc_nearby.emit("You committed a crime. Reputation decreased.")
+
+
 func _check_npcs() -> void:
 	if nearby_cooldown > 0.0:
 		return
@@ -171,7 +222,6 @@ func _draw() -> void:
 	var walk := sin(animation_time * 11.0) * 3.0 * movement_blend
 	var bob := absf(sin(animation_time * 11.0)) * 1.5 * movement_blend
 
-	# Supernatural aura
 	if form == "THE RADIANT":
 		draw_circle(
 			Vector2(0, -27),
@@ -179,7 +229,6 @@ func _draw() -> void:
 			Color(1.0, 0.83, 0.40, 0.10)
 		)
 
-	# Shadow behind the character
 	draw_colored_polygon(
 		PackedVector2Array([
 			Vector2(-8, -5),
@@ -193,7 +242,6 @@ func _draw() -> void:
 		Color(0.015, 0.015, 0.03, 0.35)
 	)
 
-	# Coat tails
 	draw_colored_polygon(
 		PackedVector2Array([
 			Vector2(-8, -23),
@@ -216,33 +264,12 @@ func _draw() -> void:
 		coat_color
 	)
 
-	# Legs
-	draw_line(
-		Vector2(-4, -9),
-		Vector2(-5 + walk, -2),
-		Color("#171720"),
-		5.0
-	)
+	draw_line(Vector2(-4, -9), Vector2(-5 + walk, -2), Color("#171720"), 5.0)
+	draw_line(Vector2(4, -9), Vector2(5 - walk, -2), Color("#171720"), 5.0)
 
-	draw_line(
-		Vector2(4, -9),
-		Vector2(5 - walk, -2),
-		Color("#171720"),
-		5.0
-	)
+	draw_rect(Rect2(-9 + walk, -3, 7, 3), Color("#090A10"))
+	draw_rect(Rect2(2 - walk, -3, 7, 3), Color("#090A10"))
 
-	# Boots
-	draw_rect(
-		Rect2(-9 + walk, -3, 7, 3),
-		Color("#090A10")
-	)
-
-	draw_rect(
-		Rect2(2 - walk, -3, 7, 3),
-		Color("#090A10")
-	)
-
-	# Main coat
 	draw_colored_polygon(
 		PackedVector2Array([
 			Vector2(-8, -29),
@@ -255,43 +282,19 @@ func _draw() -> void:
 		coat_color
 	)
 
-	# Coat details
-	draw_line(
-		Vector2(0, -28),
-		Vector2(0, -7),
-		trim_color,
-		1.5
-	)
-
+	draw_line(Vector2(0, -28), Vector2(0, -7), trim_color, 1.5)
 	draw_circle(Vector2(2, -20), 1.0, trim_color)
 	draw_circle(Vector2(2, -15), 1.0, trim_color)
 
-	# Arms
 	var arm_swing := walk * 0.8
 
-	draw_line(
-		Vector2(-8, -26),
-		Vector2(-12 + arm_swing, -12),
-		coat_color,
-		4.0
-	)
+	draw_line(Vector2(-8, -26), Vector2(-12 + arm_swing, -12), coat_color, 4.0)
+	draw_line(Vector2(8, -26), Vector2(12 - arm_swing, -13), coat_color, 4.0)
 
-	draw_line(
-		Vector2(8, -26),
-		Vector2(12 - arm_swing, -13),
-		coat_color,
-		4.0
-	)
-
-	# Hands
 	draw_circle(Vector2(-12 + arm_swing, -11), 2.5, Color("#C18B70"))
 	draw_circle(Vector2(12 - arm_swing, -12), 2.5, Color("#C18B70"))
 
-	# Neck and head
-	draw_rect(
-		Rect2(-3, -34, 6, 7),
-		Color("#B98269")
-	)
+	draw_rect(Rect2(-3, -34, 6, 7), Color("#B98269"))
 
 	draw_colored_polygon(
 		PackedVector2Array([
@@ -305,35 +308,13 @@ func _draw() -> void:
 		Color("#D5A184")
 	)
 
-	# Hair
-	draw_rect(
-		Rect2(-8, -46 - bob, 16, 4),
-		Color("#17141B")
-	)
+	draw_rect(Rect2(-8, -46 - bob, 16, 4), Color("#17141B"))
+	draw_rect(Rect2(2, -41 - bob, 2, 2), glow_color)
 
-	# Eyes
-	draw_rect(
-		Rect2(2, -41 - bob, 2, 2),
-		glow_color
-	)
+	draw_rect(Rect2(-11, -49 - bob, 22, 3), Color("#090A10"))
+	draw_rect(Rect2(-7, -57 - bob, 14, 9), Color("#11121B"))
+	draw_rect(Rect2(-7, -50 - bob, 14, 2), trim_color)
 
-	# Victorian top hat
-	draw_rect(
-		Rect2(-11, -49 - bob, 22, 3),
-		Color("#090A10")
-	)
-
-	draw_rect(
-		Rect2(-7, -57 - bob, 14, 9),
-		Color("#11121B")
-	)
-
-	draw_rect(
-		Rect2(-7, -50 - bob, 14, 2),
-		trim_color
-	)
-
-	# THE ABYSS effects
 	if form == "THE ABYSS":
 		for i in range(3):
 			var wave := sin(animation_time * 5.0 + float(i)) * 5.0
@@ -354,7 +335,6 @@ func _draw() -> void:
 
 		draw_circle(Vector2(0, -42), 2.0, Color("#B76BFF"))
 
-	# THE RADIANT effects
 	elif form == "THE RADIANT":
 		for i in range(4):
 			var angle := animation_time * 1.5 + i * PI / 2.0
@@ -366,21 +346,9 @@ func _draw() -> void:
 				glow_color
 			)
 
-		draw_line(
-			Vector2(-12, -29),
-			Vector2(-12, -12),
-			trim_color,
-			2.0
-		)
+		draw_line(Vector2(-12, -29), Vector2(-12, -12), trim_color, 2.0)
+		draw_line(Vector2(12, -29), Vector2(12, -12), trim_color, 2.0)
 
-		draw_line(
-			Vector2(12, -29),
-			Vector2(12, -12),
-			trim_color,
-			2.0
-		)
-
-	# Power flash
 	if power_flash > 0.0:
 		draw_circle(
 			Vector2(20, -23),
