@@ -3,13 +3,13 @@ extends Node2D
 
 signal dialogue_requested(npc_name: String, dialogue: String)
 signal mood_changed(new_mood: String)
+signal crime_reported(reporter_name: String)
 
 var npc_name := "London Citizen"
 var occupation := "WORKER"
 var personality := "NORMAL"
 
 var mood := "CALM"
-var reaction_time := 0.0
 
 var trust := 0.0
 var fear := 0.0
@@ -32,10 +32,19 @@ var clothes := Color(0.32, 0.25, 0.22)
 var escape_direction := 1.0
 var escape_time := 0.0
 
+# GUARD SYSTEM
 var guard_alerted := false
 var guard_target: Node2D = null
 var guard_alert_time := 0.0
 var guard_speed := 65.0
+
+# CRIME MEMORY AND REPORT SYSTEM
+var has_seen_crime := false
+var has_reported_crime := false
+var report_timer := 0.0
+var report_delay := 5.0
+var report_cooldown := 0.0
+
 
 var dialogues := {
     "CALM": [
@@ -74,12 +83,13 @@ func _ready() -> void:
 
 
 func set_personality() -> void:
-    var personalities = [
+    var personalities := [
         "NORMAL",
         "FRIENDLY",
         "SHY",
         "SUSPICIOUS"
     ]
+
     personality = personalities.pick_random()
 
 
@@ -102,8 +112,6 @@ func set_occupation(job: String) -> void:
 
 
 func react_to_player(form: String) -> void:
-    reaction_time = 3.0
-
     if form == "THE ABYSS":
         fear = minf(fear + 20.0, 100.0)
     elif form == "THE RADIANT":
@@ -124,16 +132,22 @@ func react_to_action(action: String) -> void:
             fear = minf(fear + 25.0, 100.0)
             trust = maxf(trust - 20.0, 0.0)
 
-            escape_direction = signf(position.x - home_x)
+            has_seen_crime = true
+
+            if occupation != "GUARD" and not has_reported_crime:
+                report_timer = report_delay
+
+            escape_direction = signf(global_position.x - home_x)
+
             if escape_direction == 0.0:
                 escape_direction = 1.0
+
             escape_time = 3.0
 
         "TALK":
             talk_count += 1
             trust = minf(trust + 2.0, 100.0)
 
-    reaction_time = 3.0
     update_mood()
 
 
@@ -161,12 +175,16 @@ func update_mood() -> void:
 
 func interact() -> void:
     is_interacting = true
-    reaction_time = 4.0
 
-    update_mood()
+    var available_dialogues: Array = dialogues.get(
+        mood,
+        dialogues["CALM"]
+    )
 
-    var available_dialogues = dialogues.get(mood, dialogues["CALM"])
-    dialogue_requested.emit(npc_name, available_dialogues.pick_random())
+    dialogue_requested.emit(
+        npc_name,
+        available_dialogues.pick_random()
+    )
 
 
 func end_interaction() -> void:
@@ -179,6 +197,24 @@ func get_memory_summary() -> String:
         crime_count,
         talk_count
     ]
+
+
+# CITIZEN REPORT SYSTEM
+
+func report_crime() -> void:
+    if not has_seen_crime:
+        return
+
+    if has_reported_crime:
+        return
+
+    if occupation == "GUARD":
+        return
+
+    has_reported_crime = true
+    report_timer = 0.0
+
+    crime_reported.emit(npc_name)
 
 
 # GUARD SYSTEM
@@ -196,6 +232,7 @@ func alert_guard(target: Node2D) -> void:
 
     mood = "SUSPICIOUS"
     mood_changed.emit(mood)
+
     queue_redraw()
 
 
@@ -206,9 +243,6 @@ func stop_guard_alert() -> void:
 
 
 func update_guard(delta: float) -> void:
-    if not guard_alerted:
-        return
-
     if not is_instance_valid(guard_target):
         stop_guard_alert()
         return
@@ -219,14 +253,19 @@ func update_guard(delta: float) -> void:
         stop_guard_alert()
         return
 
-    var distance := global_position.distance_to(guard_target.global_position)
+    var distance := global_position.distance_to(
+        guard_target.global_position
+    )
 
     if distance > 420.0:
         stop_guard_alert()
         return
 
     if distance > 38.0:
-        var direction := signf(guard_target.global_position.x - global_position.x)
+        var direction := signf(
+            guard_target.global_position.x - global_position.x
+        )
+
         position.x += direction * guard_speed * delta
 
 
@@ -234,14 +273,24 @@ func _process(delta: float) -> void:
     walk_clock += delta
     routine_clock += delta
 
+    if report_cooldown > 0.0:
+        report_cooldown -= delta
+
+    if report_timer > 0.0:
+        report_timer -= delta
+
+        if report_timer <= 0.0:
+            report_crime()
+
     if guard_alerted:
         update_guard(delta)
+
     elif escape_time > 0.0:
         escape_time -= delta
+
         if not is_interacting:
             position.x += escape_direction * movement_speed * 2.0 * delta
-    elif reaction_time > 0.0:
-        reaction_time = maxf(reaction_time - delta, 0.0)
+
     elif not is_interacting:
         update_routine(delta)
 
@@ -268,7 +317,7 @@ func update_routine(delta: float) -> void:
 
 
 func _draw() -> void:
-    var body_color = clothes
+    var body_color := clothes
 
     if mood == "AFRAID":
         body_color = Color(0.28, 0.16, 0.20)
@@ -279,22 +328,69 @@ func _draw() -> void:
     elif mood == "SUSPICIOUS":
         body_color = Color(0.30, 0.24, 0.16)
 
-    draw_rect(Rect2(-7, -36, 14, 13), Color(0.68, 0.49, 0.36))
-    draw_rect(Rect2(-9, -23, 18, 19), body_color)
+    draw_rect(
+        Rect2(-7, -36, 14, 13),
+        Color(0.68, 0.49, 0.36)
+    )
 
-    draw_rect(Rect2(-10, -40, 20, 5), Color(0.08, 0.07, 0.08))
-    draw_rect(Rect2(-7, -46, 14, 7), Color(0.08, 0.07, 0.08))
+    draw_rect(
+        Rect2(-9, -23, 18, 19),
+        body_color
+    )
 
-    draw_rect(Rect2(-8, -4, 6, 4), Color(0.12, 0.10, 0.10))
-    draw_rect(Rect2(2, -4, 6, 4), Color(0.12, 0.10, 0.10))
+    draw_rect(
+        Rect2(-10, -40, 20, 5),
+        Color(0.08, 0.07, 0.08)
+    )
+
+    draw_rect(
+        Rect2(-7, -46, 14, 7),
+        Color(0.08, 0.07, 0.08)
+    )
+
+    draw_rect(
+        Rect2(-8, -4, 6, 4),
+        Color(0.12, 0.10, 0.10)
+    )
+
+    draw_rect(
+        Rect2(2, -4, 6, 4),
+        Color(0.12, 0.10, 0.10)
+    )
 
     if guard_alerted:
-        draw_circle(Vector2(0, -53), 4, Color(1.0, 0.15, 0.12))
+        draw_circle(
+            Vector2(0, -53),
+            4,
+            Color(1.0, 0.15, 0.12)
+        )
+    elif has_seen_crime and not has_reported_crime:
+        draw_circle(
+            Vector2(0, -53),
+            3,
+            Color(1.0, 0.45, 0.15)
+        )
     elif mood == "AFRAID":
-        draw_circle(Vector2(0, -53), 3, Color(0.9, 0.25, 0.2))
+        draw_circle(
+            Vector2(0, -53),
+            3,
+            Color(0.9, 0.25, 0.2)
+        )
     elif mood == "CURIOUS":
-        draw_circle(Vector2(0, -53), 3, Color(0.95, 0.82, 0.35))
+        draw_circle(
+            Vector2(0, -53),
+            3,
+            Color(0.95, 0.82, 0.35)
+        )
     elif mood == "FRIENDLY":
-        draw_circle(Vector2(0, -53), 3, Color(0.3, 0.9, 0.4))
+        draw_circle(
+            Vector2(0, -53),
+            3,
+            Color(0.3, 0.9, 0.4)
+        )
     elif mood == "SUSPICIOUS":
-        draw_circle(Vector2(0, -53), 3, Color(0.9, 0.55, 0.2))
+        draw_circle(
+            Vector2(0, -53),
+            3,
+            Color(0.9, 0.55, 0.2)
+        )
