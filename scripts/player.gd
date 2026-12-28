@@ -28,6 +28,7 @@ var reputation_score := 0
 var animation_time := 0.0
 var movement_blend := 0.0
 var coat_sway := 0.0
+var character_sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -39,7 +40,14 @@ func _ready() -> void:
 	collision.position = Vector2(0, -21)
 
 	add_child(collision)
-	queue_redraw()
+
+	character_sprite = AnimatedSprite2D.new()
+	character_sprite.name = "CharacterSprite"
+	character_sprite.position = Vector2(0, -45)
+	character_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	character_sprite.sprite_frames = _create_character_frames()
+	add_child(character_sprite)
+	character_sprite.play("idle")
 
 
 func set_touch_move(direction: int) -> void:
@@ -107,7 +115,14 @@ func _process(delta: float) -> void:
 
 	coat_sway = sin(animation_time * 8.0) * movement_blend
 
-	queue_redraw()
+	if character_sprite != null:
+		character_sprite.flip_h = facing < 0
+		if absf(velocity.x) < 10.0:
+			character_sprite.play("idle")
+		elif absf(velocity.x) > WALK_SPEED + 5.0:
+			character_sprite.play("run")
+		else:
+			character_sprite.play("walk")
 
 
 func toggle_form() -> void:
@@ -199,161 +214,31 @@ func _check_npcs() -> void:
 				break
 
 
-func _draw() -> void:
-	var coat_color := Color("#252735")
-	var trim_color := Color("#77717D")
-	var glow_color := Color("#B7C8FF")
 
-	if form == "THE ABYSS":
-		coat_color = Color("#100D20")
-		trim_color = Color("#56316E")
-		glow_color = Color("#A64DFF")
-	elif form == "THE RADIANT":
-		coat_color = Color("#B49A55")
-		trim_color = Color("#F4D98A")
-		glow_color = Color("#FFE9A3")
+func _create_character_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	var atlas := load("res://assets/characters/player_outcast.svg") as Texture2D
 
-	draw_set_transform(
-		Vector2.ZERO,
-		0.0,
-		Vector2(float(facing), 1.0)
-	)
+	frames.add_animation("idle")
+	frames.set_animation_loop("idle", true)
+	frames.add_frame("idle", _atlas_frame(atlas, 0))
 
-	var walk := sin(animation_time * 11.0) * 3.0 * movement_blend
-	var bob := absf(sin(animation_time * 11.0)) * 1.5 * movement_blend
+	frames.add_animation("walk")
+	frames.set_animation_loop("walk", true)
+	frames.set_animation_speed("walk", 8.0)
+	for frame_index in range(1, 5):
+		frames.add_frame("walk", _atlas_frame(atlas, frame_index))
 
-	if form == "THE RADIANT":
-		draw_circle(
-			Vector2(0, -27),
-			23.0 + sin(animation_time * 3.0) * 2.0,
-			Color(1.0, 0.83, 0.40, 0.10)
-		)
+	frames.add_animation("run")
+	frames.set_animation_loop("run", true)
+	frames.set_animation_speed("run", 11.0)
+	frames.add_frame("run", _atlas_frame(atlas, 4))
+	frames.add_frame("run", _atlas_frame(atlas, 5))
+	return frames
 
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(-8, -5),
-			Vector2(-13 - coat_sway, -17),
-			Vector2(-10, -36),
-			Vector2(0, -40),
-			Vector2(10, -36),
-			Vector2(13, -17),
-			Vector2(8, -5)
-		]),
-		Color(0.015, 0.015, 0.03, 0.35)
-	)
 
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(-8, -23),
-			Vector2(-13 - coat_sway * 2.0, -15),
-			Vector2(-15 - coat_sway * 3.0, -3),
-			Vector2(-7, -5),
-			Vector2(0, -23)
-		]),
-		coat_color.darkened(0.15)
-	)
-
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(8, -23),
-			Vector2(13 + coat_sway * 2.0, -15),
-			Vector2(15 + coat_sway * 3.0, -3),
-			Vector2(7, -5),
-			Vector2(0, -23)
-		]),
-		coat_color
-	)
-
-	draw_line(Vector2(-4, -9), Vector2(-5 + walk, -2), Color("#171720"), 5.0)
-	draw_line(Vector2(4, -9), Vector2(5 - walk, -2), Color("#171720"), 5.0)
-
-	draw_rect(Rect2(-9 + walk, -3, 7, 3), Color("#090A10"))
-	draw_rect(Rect2(2 - walk, -3, 7, 3), Color("#090A10"))
-
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(-8, -29),
-			Vector2(8, -29),
-			Vector2(11, -8),
-			Vector2(6, -5),
-			Vector2(-6, -5),
-			Vector2(-11, -8)
-		]),
-		coat_color
-	)
-
-	draw_line(Vector2(0, -28), Vector2(0, -7), trim_color, 1.5)
-	draw_circle(Vector2(2, -20), 1.0, trim_color)
-	draw_circle(Vector2(2, -15), 1.0, trim_color)
-
-	var arm_swing := walk * 0.8
-
-	draw_line(Vector2(-8, -26), Vector2(-12 + arm_swing, -12), coat_color, 4.0)
-	draw_line(Vector2(8, -26), Vector2(12 - arm_swing, -13), coat_color, 4.0)
-
-	draw_circle(Vector2(-12 + arm_swing, -11), 2.5, Color("#C18B70"))
-	draw_circle(Vector2(12 - arm_swing, -12), 2.5, Color("#C18B70"))
-
-	draw_rect(Rect2(-3, -34, 6, 7), Color("#B98269"))
-
-	draw_colored_polygon(
-		PackedVector2Array([
-			Vector2(-7, -45 - bob),
-			Vector2(7, -45 - bob),
-			Vector2(8, -36 - bob),
-			Vector2(4, -32 - bob),
-			Vector2(-4, -32 - bob),
-			Vector2(-8, -36 - bob)
-		]),
-		Color("#D5A184")
-	)
-
-	draw_rect(Rect2(-8, -46 - bob, 16, 4), Color("#17141B"))
-	draw_rect(Rect2(2, -41 - bob, 2, 2), glow_color)
-
-	draw_rect(Rect2(-11, -49 - bob, 22, 3), Color("#090A10"))
-	draw_rect(Rect2(-7, -57 - bob, 14, 9), Color("#11121B"))
-	draw_rect(Rect2(-7, -50 - bob, 14, 2), trim_color)
-
-	if form == "THE ABYSS":
-		for i in range(3):
-			var wave := sin(animation_time * 5.0 + float(i)) * 5.0
-
-			draw_line(
-				Vector2(-7, -20),
-				Vector2(-20 - wave, -29 - i * 5),
-				Color("#32134E"),
-				3.0
-			)
-
-			draw_line(
-				Vector2(7, -20),
-				Vector2(20 + wave, -27 - i * 5),
-				Color("#7533A0"),
-				2.5
-			)
-
-		draw_circle(Vector2(0, -42), 2.0, Color("#B76BFF"))
-
-	elif form == "THE RADIANT":
-		for i in range(4):
-			var angle := animation_time * 1.5 + i * PI / 2.0
-			var point := Vector2(cos(angle), sin(angle)) * 25.0
-
-			draw_circle(
-				Vector2(0, -27) + point,
-				2.0,
-				glow_color
-			)
-
-		draw_line(Vector2(-12, -29), Vector2(-12, -12), trim_color, 2.0)
-		draw_line(Vector2(12, -29), Vector2(12, -12), trim_color, 2.0)
-
-	if power_flash > 0.0:
-		draw_circle(
-			Vector2(20, -23),
-			35.0 * power_flash / 0.35,
-			Color(glow_color.r, glow_color.g, glow_color.b, 0.25)
-		)
-
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func _atlas_frame(atlas: Texture2D, frame_index: int) -> AtlasTexture:
+	var frame := AtlasTexture.new()
+	frame.atlas = atlas
+	frame.region = Rect2(frame_index * 96, 0, 96, 96)
+	return frame
