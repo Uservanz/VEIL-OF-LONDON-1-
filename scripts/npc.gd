@@ -14,6 +14,10 @@ var reaction_time := 0.0
 var trust := 0.0
 var fear := 0.0
 
+var help_count := 0
+var crime_count := 0
+var talk_count := 0
+
 var home_x := 0.0
 var wander_direction := 1.0
 var walk_clock := 0.0
@@ -24,6 +28,9 @@ var routine := "WORKING"
 var is_interacting := false
 
 var clothes := Color(0.32, 0.25, 0.22)
+
+var escape_direction := 1.0
+var escape_time := 0.0
 
 var dialogues := {
     "CALM": [
@@ -45,8 +52,14 @@ var dialogues := {
         "Good to see you again!",
         "Welcome back, friend.",
         "It is always good to see a kind soul."
+    ],
+    "SUSPICIOUS": [
+        "I don't trust you.",
+        "What do you want from me?",
+        "I am keeping an eye on you."
     ]
 }
+
 
 func _ready() -> void:
     home_x = position.x
@@ -96,7 +109,7 @@ func react_to_player(form: String) -> void:
         mood = "CURIOUS"
 
     else:
-        mood = "CALM"
+        update_mood()
 
     mood_changed.emit(mood)
     queue_redraw()
@@ -105,34 +118,55 @@ func react_to_player(form: String) -> void:
 func react_to_action(action: String) -> void:
     match action:
         "HELP":
+            help_count += 1
             trust = minf(trust + 20.0, 100.0)
-            fear = maxf(fear - 10.0, 0.0)
+            fear = maxf(fear - 15.0, 0.0)
 
         "CRIME":
+            crime_count += 1
             fear = minf(fear + 25.0, 100.0)
             trust = maxf(trust - 20.0, 0.0)
 
+            escape_direction = signf(position.x - home_x)
+            if escape_direction == 0.0:
+                escape_direction = 1.0
+            escape_time = 3.0
+
         "TALK":
+            talk_count += 1
             trust = minf(trust + 2.0, 100.0)
 
+    reaction_time = 3.0
     update_mood()
 
 
 func update_mood() -> void:
+    var old_mood = mood
+
     if fear >= 40.0:
         mood = "AFRAID"
     elif trust >= 40.0:
         mood = "FRIENDLY"
+    elif crime_count > help_count and crime_count > 0:
+        mood = "SUSPICIOUS"
+    elif personality == "SHY" and trust < 20.0:
+        mood = "CURIOUS"
+    elif personality == "SUSPICIOUS" and trust < 30.0:
+        mood = "SUSPICIOUS"
     else:
         mood = "CALM"
 
-    mood_changed.emit(mood)
+    if old_mood != mood:
+        mood_changed.emit(mood)
+
     queue_redraw()
 
 
 func interact() -> void:
     is_interacting = true
     reaction_time = 4.0
+
+    update_mood()
 
     var available_dialogues = dialogues.get(mood, dialogues["CALM"])
     var selected_dialogue = available_dialogues.pick_random()
@@ -144,13 +178,28 @@ func end_interaction() -> void:
     is_interacting = false
 
 
+func get_memory_summary() -> String:
+    return "Helped: %d | Crimes witnessed: %d | Talks: %d" % [
+        help_count,
+        crime_count,
+        talk_count
+    ]
+
+
 func _process(delta: float) -> void:
     walk_clock += delta
     routine_clock += delta
 
     if reaction_time > 0.0:
-        reaction_time -= delta
-    elif not is_interacting:
+        reaction_time = maxf(reaction_time - delta, 0.0)
+
+    if escape_time > 0.0:
+        escape_time -= delta
+
+        if not is_interacting:
+            position.x += escape_direction * movement_speed * 2.0 * delta
+
+    elif reaction_time <= 0.0 and not is_interacting:
         update_routine(delta)
 
     queue_redraw()
@@ -191,6 +240,8 @@ func _draw() -> void:
         body_color = Color(0.38, 0.36, 0.20)
     elif mood == "FRIENDLY":
         body_color = Color(0.25, 0.38, 0.28)
+    elif mood == "SUSPICIOUS":
+        body_color = Color(0.30, 0.24, 0.16)
 
     # Head
     draw_rect(
@@ -233,3 +284,5 @@ func _draw() -> void:
         draw_circle(Vector2(0, -53), 3, Color(0.95, 0.82, 0.35))
     elif mood == "FRIENDLY":
         draw_circle(Vector2(0, -53), 3, Color(0.3, 0.9, 0.4))
+    elif mood == "SUSPICIOUS":
+        draw_circle(Vector2(0, -53), 3, Color(0.9, 0.55, 0.2))
