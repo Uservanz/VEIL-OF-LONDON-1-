@@ -66,7 +66,7 @@ class VirtualJoystick extends Control:
 const PlayerScript = preload("res://scripts/player.gd")
 const NPCScript = preload("res://scripts/npc.gd")
 
-const WORLD_WIDTH := 7600.0
+const WORLD_WIDTH := 12000.0
 const FLOOR_Y := 454.0
 
 const WITNESS_RADIUS := 300.0
@@ -193,23 +193,25 @@ func _build_background() -> void:
 
 func _build_world() -> void:
 	# Large top-down city ground with connected streets and walkable courtyards.
-	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 1800), Color("#171923"))
-	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 1800), Color("#1B2028"))
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 2600), Color("#171923"))
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 2600), Color("#1B2028"))
 
 	# Main east-west boulevard and secondary lanes.
 	_add_rect(Vector2(0, 380), Vector2(WORLD_WIDTH, 170), Color("#34313A"))
 	_add_rect(Vector2(0, 435), Vector2(WORLD_WIDTH, 5), Color("#74614E"))
 	_add_rect(Vector2(0, 490), Vector2(WORLD_WIDTH, 4), Color("#74614E"))
 	_add_rect(Vector2(0, 1030), Vector2(WORLD_WIDTH, 125), Color("#302E38"))
+	_add_rect(Vector2(0, 1580), Vector2(WORLD_WIDTH, 132), Color("#302E38"))
+	_add_rect(Vector2(0, 2140), Vector2(WORLD_WIDTH, 132), Color("#302E38"))
 
 	# Cross streets connect all districts; the map remains one continuous space.
-	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0]:
+	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0, 8250.0, 9700.0, 11000.0]:
 		_add_rect(Vector2(road_x, 0), Vector2(120, 1800), Color("#302E38"))
 		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, 1800), Color("#5C514B"))
 		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, 1800), Color("#5C514B"))
 
 	# Courtyards and paved squares give the districts distinct silhouettes.
-	for square in [Vector2(220, 620), Vector2(1120, 620), Vector2(2600, 620), Vector2(4200, 620), Vector2(5750, 620)]:
+	for square in [Vector2(220, 620), Vector2(1120, 620), Vector2(2600, 620), Vector2(4200, 620), Vector2(5750, 620), Vector2(7600, 620), Vector2(9000, 620), Vector2(10400, 620)]:
 		_add_rect(square, Vector2(260, 210), Color("#252832"))
 		_add_rect(square + Vector2(12, 12), Vector2(236, 186), Color("#292D35"))
 
@@ -234,11 +236,52 @@ func _build_world() -> void:
 		_add_topdown_building(building[0], building[1], building[2])
 	_add_pixel_world_details()
 
+	# New eastern districts and a southern city belt make the world substantially larger.
+	# Every district is part of the same continuous walkable map.
+	var expansion_buildings := [
+		[Vector2(7850, 110), Vector2(260, 205), Color("#51404A")],
+		[Vector2(8500, 760), Vector2(280, 205), Color("#48515A")],
+		[Vector2(9200, 110), Vector2(270, 210), Color("#59463B")],
+		[Vector2(9900, 760), Vector2(290, 205), Color("#5A4540")],
+		[Vector2(10600, 110), Vector2(270, 210), Color("#51404A")],
+		[Vector2(11300, 760), Vector2(270, 205), Color("#48515A")],
+		[Vector2(350, 1770), Vector2(270, 205), Color("#59463B")],
+		[Vector2(1150, 2290), Vector2(280, 205), Color("#51404A")],
+		[Vector2(2550, 1770), Vector2(270, 205), Color("#48515A")],
+		[Vector2(3900, 2290), Vector2(290, 205), Color("#5A4540")],
+		[Vector2(5350, 1770), Vector2(270, 205), Color("#51404A")],
+		[Vector2(6800, 2290), Vector2(280, 205), Color("#59463B")],
+		[Vector2(8200, 1770), Vector2(290, 205), Color("#48515A")],
+		[Vector2(9700, 2290), Vector2(280, 205), Color("#51404A")],
+		[Vector2(11000, 1770), Vector2(280, 205), Color("#5A4540")]
+	]
+	for building in expansion_buildings:
+		_add_topdown_building(building[0], building[1], building[2])
+
+	# Alleys, plazas and tree lines distinguish the new neighborhoods.
+	for plaza in [Vector2(7600, 1220), Vector2(8950, 1220), Vector2(10300, 1220), Vector2(1800, 1870), Vector2(4650, 1870), Vector2(7450, 1870), Vector2(10350, 1870)]:
+		_add_rect(plaza, Vector2(310, 190), Color("#252832"))
+		_add_rect(plaza + Vector2(10, 10), Vector2(290, 170), Color("#292D35"))
+	for tree_pos in [Vector2(7900, 520), Vector2(8700, 690), Vector2(9400, 520), Vector2(10100, 690), Vector2(10800, 520), Vector2(11600, 690), Vector2(700, 1320), Vector2(3000, 1320), Vector2(5600, 1320), Vector2(8200, 1320), Vector2(10800, 1320), Vector2(900, 2460), Vector2(3200, 2460), Vector2(5900, 2460), Vector2(8600, 2460), Vector2(11300, 2460)]:
+		_add_pixel_tree(tree_pos)
+	for i in range(94):
+		var paving_x := 100.0 + float(i) * 126.0
+		_add_pixel_paving(paving_x, 1250.0 if i % 2 == 0 else 1490.0)
+	for lamp in [Vector2(7900, 360), Vector2(8750, 360), Vector2(9600, 360), Vector2(10450, 360), Vector2(11300, 360), Vector2(900, 1540), Vector2(2600, 1540), Vector2(4300, 1540), Vector2(6000, 1540), Vector2(7700, 1540), Vector2(9400, 1540), Vector2(11100, 1540), Vector2(900, 2100), Vector2(2800, 2100), Vector2(4700, 2100), Vector2(6600, 2100), Vector2(8500, 2100), Vector2(10400, 2100)]:
+		lamp_positions.append(lamp)
+		_add_pixel_lamp(lamp)
+
 	# District titles are placed above the boulevard.
 	_add_topdown_district(Vector2(180, 320), "OLD MARKET")
 	_add_topdown_district(Vector2(1900, 320), "EAST DOCKS")
 	_add_topdown_district(Vector2(3650, 320), "BLACKWELL QUARTER")
 	_add_topdown_district(Vector2(5350, 320), "NORTH GATE")
+	_add_topdown_district(Vector2(7600, 320), "WHITECHAPEL")
+	_add_topdown_district(Vector2(9250, 320), "ASHEN GARDENS")
+	_add_topdown_district(Vector2(10800, 320), "SOUTHWARK")
+	_add_topdown_district(Vector2(350, 1490), "RIVERSIDE WARD")
+	_add_topdown_district(Vector2(3900, 1490), "FOGBOUND ALLEYS")
+	_add_topdown_district(Vector2(7900, 1490), "OLD CEMETERY")
 
 	# Warm street lamps and small planted courtyards.
 	lamp_positions.clear()
@@ -273,8 +316,9 @@ func _build_world() -> void:
 	# A continuous outer boundary keeps the player inside the explorable city.
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(12, 900), Vector2(24, 1800))
-	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 900), Vector2(24, 1800))
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 2588), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(12, 1300), Vector2(24, 2600))
+	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 1300), Vector2(24, 2600))
 
 
 func _spawn_unique_npc(character_name: String, occupation: String, spawn_position: Vector2, node_name: String) -> Node2D:
@@ -731,7 +775,7 @@ func _build_player() -> void:
 	camera.limit_left = 0
 	camera.limit_right = int(WORLD_WIDTH)
 	camera.limit_top = 0
-	camera.limit_bottom = 1800
+	camera.limit_bottom = 2600
 	player.add_child(camera)
 	camera.enabled = true
 	camera.make_current()
