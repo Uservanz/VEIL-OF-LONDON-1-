@@ -8,15 +8,12 @@ signal reputation_changed(score: int)
 
 const WALK_SPEED := 190.0
 const RUN_SPEED := 285.0
-const JUMP_VELOCITY := -390.0
-
-var gravity := 980.0
-var touch_move := 0
+var touch_move := Vector2.ZERO
 var touch_sprint := false
-var jump_requested := false
 
 var form := "CITIZEN"
 var facing := 1
+var facing_direction := Vector2.DOWN
 
 var power_cooldown := 0.0
 var nearby_cooldown := 0.0
@@ -35,15 +32,15 @@ func _ready() -> void:
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 
-	shape.size = Vector2(22, 42)
+	shape.size = Vector2(22, 18)
 	collision.shape = shape
-	collision.position = Vector2(0, -21)
+	collision.position = Vector2.ZERO
 
 	add_child(collision)
 
 	character_sprite = AnimatedSprite2D.new()
 	character_sprite.name = "CharacterSprite"
-	character_sprite.position = Vector2(0, -45)
+	character_sprite.position = Vector2(0, -8)
 	character_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	character_sprite.sprite_frames = _create_character_frames()
 	add_child(character_sprite)
@@ -51,37 +48,34 @@ func _ready() -> void:
 
 
 func set_touch_move(direction: int) -> void:
-	touch_move = direction
+	match direction:
+		-1: touch_move = Vector2.LEFT
+		1: touch_move = Vector2.RIGHT
+		2: touch_move = Vector2.UP
+		3: touch_move = Vector2.DOWN
+		_: touch_move = Vector2.ZERO
 
 
 func set_touch_sprint(enabled: bool) -> void:
 	touch_sprint = enabled
 
 
-func request_jump() -> void:
-	jump_requested = true
-
-
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y += gravity * delta
-	elif jump_requested:
-		velocity.y = JUMP_VELOCITY
-
-	jump_requested = false
-
-	var direction := Input.get_axis("ui_left", "ui_right")
-
-	if touch_move != 0:
+	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if touch_move != Vector2.ZERO:
 		direction = touch_move
 
-	if direction != 0:
-		facing = int(sign(direction))
+	if direction.length() > 1.0:
+		direction = direction.normalized()
+
+	if direction.length() > 0.05:
+		facing_direction = direction
+		if absf(direction.x) > 0.1:
+			facing = int(signf(direction.x))
 
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or touch_sprint
 	var target_speed := RUN_SPEED if sprinting else WALK_SPEED
-
-	velocity.x = direction * target_speed
+	velocity = direction * target_speed
 	move_and_slide()
 
 	power_cooldown = maxf(0.0, power_cooldown - delta)
@@ -89,22 +83,17 @@ func _physics_process(delta: float) -> void:
 	power_flash = maxf(0.0, power_flash - delta)
 	action_cooldown = maxf(0.0, action_cooldown - delta)
 
-	if Input.is_action_just_pressed("ui_accept"):
-		request_jump()
-
 	if Input.is_action_just_pressed("ui_select"):
 		toggle_form()
-
 	if Input.is_action_just_pressed("ui_focus_next"):
 		use_power()
 
 	_check_npcs()
 
-
 func _process(delta: float) -> void:
 	animation_time += delta
 
-	var moving := absf(velocity.x) > 10.0
+	var moving := velocity.length() > 10.0
 	var target_blend := 1.0 if moving else 0.0
 
 	movement_blend = move_toward(
@@ -117,9 +106,9 @@ func _process(delta: float) -> void:
 
 	if character_sprite != null:
 		character_sprite.flip_h = facing < 0
-		if absf(velocity.x) < 10.0:
+		if velocity.length() < 10.0:
 			character_sprite.play("idle")
-		elif absf(velocity.x) > WALK_SPEED + 5.0:
+		elif velocity.length() > WALK_SPEED + 5.0:
 			character_sprite.play("run")
 		else:
 			character_sprite.play("walk")
