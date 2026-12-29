@@ -8,6 +8,7 @@ signal special_interaction(role: String, message: String)
 
 var npc_name := "London Citizen"
 var occupation := "WORKER"
+var is_fixed_story_anchor := false
 var personality := "NORMAL"
 
 var mood := "CALM"
@@ -141,11 +142,15 @@ var dialogues := {
 func _ready() -> void:
     home_x = position.x
     home_position = position
-    randomize()
+    # Stable IDs are assigned by main.gd before this node enters the scene tree.
+    # Story and villain anchors never use the civilian wandering system.
+    is_fixed_story_anchor = name.begins_with("story_") or name.begins_with("villain_")
+    if not is_fixed_story_anchor:
+        randomize()
     set_personality()
-    # Keep named story characters' default facing deterministic between launches.
-    if special_dialogues.has(npc_name):
-        wander_direction = Vector2.RIGHT
+    if is_fixed_story_anchor:
+        wander_direction = Vector2.DOWN
+        routine = "RESTING"
     else:
         wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
         if wander_direction == Vector2.ZERO:
@@ -167,8 +172,14 @@ func set_personality() -> void:
             personality = "SUSPICIOUS"
         "The Pale Surgeon":
             personality = "SUSPICIOUS"
-        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist", "The Fallen Angel":
+        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist", "The Fallen Angel",
+        "Arthur Whitmore", "Edmund Graves", "Lady Eleanor", "The Hollow King", "The Red Veil",
+        "The Pale Surgeon", "Isabel Moore", "Henry Doyle":
             personality = "SUSPICIOUS"
+        "William Ashford", "Martha Bell", "Clara Whitlock":
+            personality = "FRIENDLY"
+        "Thomas Blackwood", "Samuel Finch", "Jonas Reed":
+            personality = "NORMAL"
         _:
             var personalities := [
                 "NORMAL",
@@ -429,8 +440,9 @@ func _process(delta: float) -> void:
 func update_routine(delta: float) -> void:
     # Named story characters stay at their authored narrative locations.
     # Ordinary citizens continue to use the dynamic daily routine below.
-    if special_dialogues.has(npc_name):
+    if is_fixed_story_anchor:
         routine = "RESTING"
+        position = home_position
         return
 
     if routine_clock >= 20.0:
