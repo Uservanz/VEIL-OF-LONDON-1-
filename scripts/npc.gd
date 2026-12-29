@@ -28,6 +28,7 @@ var routine_clock := 0.0
 
 var movement_speed := 12.0
 var routine := "WORKING"
+var current_weather := "CLEAR"
 var is_interacting := false
 var talk_animation_time := 0.0
 
@@ -188,6 +189,11 @@ func set_personality() -> void:
                 "SUSPICIOUS"
             ]
             personality = personalities.pick_random()
+
+
+func set_world_weather(new_weather: String) -> void:
+    if new_weather in ["CLEAR", "FOG", "RAIN", "STORM"]:
+        current_weather = new_weather
 
 
 func set_story_anchor_position(new_position: Vector2) -> void:
@@ -469,7 +475,14 @@ func update_routine(delta: float) -> void:
                 routine = "WORKING"
 
     if routine == "WALKING":
-        position += wander_direction * movement_speed * delta
+        var weather_speed_multiplier := 1.0
+        if current_weather == "FOG":
+            weather_speed_multiplier = 0.9
+        elif current_weather == "RAIN":
+            weather_speed_multiplier = 0.78
+        elif current_weather == "STORM":
+            weather_speed_multiplier = 0.58
+        position += wander_direction * movement_speed * weather_speed_multiplier * delta
 
         if position.distance_to(home_position) >= 65.0:
             wander_direction = (home_position - position).normalized()

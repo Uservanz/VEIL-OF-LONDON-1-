@@ -1546,6 +1546,9 @@ func _process(delta: float) -> void:
 
 	_update_world_event()
 	_update_weather()
+	for npc in npcs:
+		if is_instance_valid(npc):
+			npc.call("set_world_weather", weather_state)
 	_update_day_night()
 
 	queue_redraw()
