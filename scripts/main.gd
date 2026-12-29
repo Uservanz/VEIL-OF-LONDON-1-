@@ -1,6 +1,67 @@
 
 extends Node2D
 
+class VirtualJoystick extends Control:
+	signal direction_changed(direction: Vector2)
+	var active_touch := -1
+	var center := Vector2(92, 92)
+	var knob := Vector2(92, 92)
+	var radius := 66.0
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(184, 184)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			if event.pressed and active_touch == -1:
+				active_touch = event.index
+				_update_stick(event.position)
+			elif not event.pressed and event.index == active_touch:
+				active_touch = -1
+				_reset_stick()
+			accept_event()
+		elif event is InputEventScreenDrag and event.index == active_touch:
+			_update_stick(event.position)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed and active_touch == -1:
+				active_touch = -2
+				_update_stick(event.position)
+			elif not event.pressed and active_touch == -2:
+				active_touch = -1
+				_reset_stick()
+			accept_event()
+		elif event is InputEventMouseMotion and active_touch == -2:
+			_update_stick(event.position)
+			accept_event()
+
+	func _reset_stick() -> void:
+		knob = center
+		direction_changed.emit(Vector2.ZERO)
+		queue_redraw()
+
+	func _update_stick(point: Vector2) -> void:
+		var offset := point - center
+		if offset.length() > radius:
+			offset = offset.normalized() * radius
+		knob = center + offset
+		var direction := offset / radius
+		if direction.length() < 0.16:
+			direction = Vector2.ZERO
+		direction_changed.emit(direction)
+		queue_redraw()
+
+	func _draw() -> void:
+		draw_circle(center, radius + 8.0, Color(0.025, 0.035, 0.055, 0.78))
+		draw_arc(center, radius + 7.0, 0.0, TAU, 48, Color("#8D7657"), 3.0, false)
+		draw_circle(center, radius - 5.0, Color(0.11, 0.13, 0.18, 0.72))
+		draw_circle(knob, 29.0, Color("#C8AE83"))
+		draw_arc(knob, 29.0, 0.0, TAU, 32, Color("#F0D7AC"), 3.0, false)
+		draw_circle(knob, 20.0, Color("#39333A"))
+
+
 const PlayerScript = preload("res://scripts/player.gd")
 const NPCScript = preload("res://scripts/npc.gd")
 
@@ -48,6 +109,7 @@ const HOUSE_DOOR_POSITION := Vector2(470, FLOOR_Y)
 const INTERIOR_ENTRY_POSITION := Vector2(6460, FLOOR_Y)
 
 var hud_label: Label
+var joystick: VirtualJoystick
 var status_label: Label
 var reputation_label: Label
 var day_label: Label
@@ -586,78 +648,110 @@ func _build_player() -> void:
 	player.add_child(camera)
 	camera.enabled = true
 	camera.make_current()
+	if is_instance_valid(joystick):
+		joystick.direction_changed.connect(player.set_virtual_move)
 
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "GameHUD"
 	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(root)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(16, 14)
-	panel.custom_minimum_size = Vector2(300, 175)
-	layer.add_child(panel)
+	panel.position = Vector2(18, 16)
+	panel.custom_minimum_size = Vector2(286, 150)
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.045, 0.065, 0.9)
+	panel_style.border_color = Color("#8D7657")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(8)
+	panel_style.content_margin_left = 14
+	panel_style.content_margin_right = 14
+	panel_style.content_margin_top = 10
+	panel_style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(panel)
 
 	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
 	panel.add_child(col)
+	var title := Label.new()
+	title.text = "VEIL OF LONDON"
+	title.add_theme_color_override("font_color", Color("#E6C99A"))
+	title.add_theme_font_size_override("font_size", 18)
+	col.add_child(title)
 
 	status_label = Label.new()
-	status_label.text = "IDENTITY: " + status
-	status_label.add_theme_font_size_override("font_size", 20)
+	status_label.text = "IDENTITY  •  " + status
+	status_label.add_theme_color_override("font_color", Color("#E5E0D7"))
 	col.add_child(status_label)
-
 	reputation_label = Label.new()
-	reputation_label.text = "REPUTATION: 0"
+	reputation_label.text = "REPUTATION  0"
+	reputation_label.add_theme_color_override("font_color", Color("#B8C9B8"))
 	col.add_child(reputation_label)
-
 	wanted_label = Label.new()
-	wanted_label.text = "WANTED: NOT WANTED"
+	wanted_label.text = "WANTED  •  NOT WANTED"
+	wanted_label.add_theme_color_override("font_color", Color("#D8B77F"))
 	col.add_child(wanted_label)
-
 	arrest_label = Label.new()
-	arrest_label.text = "STATUS: FREE"
+	arrest_label.text = "STATUS  •  FREE"
+	arrest_label.add_theme_color_override("font_color", Color("#D5D2CE"))
 	col.add_child(arrest_label)
-
 	day_label = Label.new()
-	day_label.text = "NIGHTFALL • LONDON, 1888"
+	day_label.text = "NIGHTFALL  /  LONDON 1888"
+	day_label.add_theme_color_override("font_color", Color("#9DA8B7"))
+	day_label.add_theme_font_size_override("font_size", 11)
 	col.add_child(day_label)
 
+	var notice_panel := PanelContainer.new()
+	notice_panel.position = Vector2(320, 18)
+	notice_panel.custom_minimum_size = Vector2(320, 54)
+	var notice_style := StyleBoxFlat.new()
+	notice_style.bg_color = Color(0.035, 0.045, 0.065, 0.86)
+	notice_style.border_color = Color("#655640")
+	notice_style.set_border_width_all(1)
+	notice_style.set_corner_radius_all(6)
+	notice_style.content_margin_left = 12
+	notice_style.content_margin_right = 12
+	notice_style.content_margin_top = 7
+	notice_style.content_margin_bottom = 7
+	notice_panel.add_theme_stylebox_override("panel", notice_style)
+	root.add_child(notice_panel)
 	hud_label = Label.new()
-	hud_label.position = Vector2(16, 195)
 	hud_label.text = "London, 1888 — a city hiding something beneath the fog."
-	layer.add_child(hud_label)
+	hud_label.add_theme_color_override("font_color", Color("#E5D7C2"))
+	hud_label.add_theme_font_size_override("font_size", 12)
+	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_panel.add_child(hud_label)
 
-	var left := _make_button(layer, "◀", Vector2(22, 430), Vector2(76, 76))
-	var right := _make_button(layer, "▶", Vector2(108, 430), Vector2(76, 76))
-	var up := _make_button(layer, "UP", Vector2(22, 344), Vector2(76, 76))
-	var down := _make_button(layer, "DOWN", Vector2(108, 344), Vector2(76, 76))
-	var power := _make_button(layer, "POWER", Vector2(825, 430), Vector2(112, 76))
-	var form := _make_button(layer, "FORM", Vector2(826, 340), Vector2(110, 64))
-	var talk := _make_button(layer, "TALK", Vector2(700, 340), Vector2(110, 64))
-	var help := _make_button(layer, "HELP", Vector2(460, 340), Vector2(105, 64))
-	var crime := _make_button(layer, "CRIME", Vector2(575, 340), Vector2(110, 64))
-	var jump := _make_button(layer, "JUMP", Vector2(700, 250), Vector2(110, 58))
-	var attack := _make_button(layer, "HIT", Vector2(825, 250), Vector2(110, 58))
-	interior_button = _make_button(layer, "ENTER", Vector2(600, 250), Vector2(140, 58))
+	joystick = VirtualJoystick.new()
+	joystick.name = "MovementJoystick"
+	joystick.position = Vector2(28, 326)
+	root.add_child(joystick)
+
+	var power := _make_button(root, "POWER", Vector2(826, 426), Vector2(112, 66))
+	var form := _make_button(root, "FORM", Vector2(826, 352), Vector2(112, 58))
+	var talk := _make_button(root, "TALK", Vector2(706, 426), Vector2(108, 66))
+	var help := _make_button(root, "HELP", Vector2(586, 426), Vector2(108, 66))
+	var crime := _make_button(root, "CRIME", Vector2(586, 352), Vector2(108, 58))
+	var jump := _make_button(root, "JUMP", Vector2(706, 352), Vector2(108, 58))
+	var attack := _make_button(root, "HIT", Vector2(826, 274), Vector2(112, 62))
+	interior_button = _make_button(root, "ENTER", Vector2(586, 274), Vector2(108, 58))
 	interior_button.visible = false
 	interior_button.pressed.connect(_toggle_house_interior)
-	escape_button = _make_button(layer, "SEARCH", Vector2(600, 250), Vector2(140, 58))
+	escape_button = _make_button(root, "SEARCH", Vector2(586, 274), Vector2(108, 58))
 	escape_button.visible = false
 	escape_button.pressed.connect(_attempt_prison_escape)
 
-	left.button_down.connect(func(): _player_move(-1))
-	left.button_up.connect(func(): _player_move(0))
-	right.button_down.connect(func(): _player_move(1))
-	right.button_up.connect(func(): _player_move(0))
-
-	up.button_down.connect(func(): _player_move(2))
-	up.button_up.connect(func(): _player_move(0))
-	down.button_down.connect(func(): _player_move(3))
-	down.button_up.connect(func(): _player_move(0))
-	power.pressed.connect(func(): _player_power())
-	form.pressed.connect(func(): _player_form())
+	power.pressed.connect(_player_power)
+	form.pressed.connect(_player_form)
 	talk.pressed.connect(_talk_to_nearest_npc)
-	help.pressed.connect(func(): _player_help())
-	crime.pressed.connect(func(): _player_crime())
+	help.pressed.connect(_player_help)
+	crime.pressed.connect(_player_crime)
 	jump.pressed.connect(_player_jump)
 	attack.pressed.connect(_player_attack)
 
@@ -667,8 +761,20 @@ func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: V
 	button.text = label_text
 	button.position = pos
 	button.size = button_size
-	button.add_theme_font_size_override("font_size", 18)
-	button.modulate = Color(0.82, 0.88, 1.0, 0.92)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color("#F0E5D2"))
+	var button_style := StyleBoxFlat.new()
+	button_style.bg_color = Color(0.075, 0.085, 0.12, 0.94)
+	button_style.border_color = Color("#8D7657")
+	button_style.set_border_width_all(2)
+	button_style.set_corner_radius_all(7)
+	button.add_theme_stylebox_override("normal", button_style)
+	var hover_style := button_style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color("#34303A")
+	button.add_theme_stylebox_override("hover", hover_style)
+	var pressed_style := button_style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color("#574432")
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	parent.add_child(button)
 	return button
 
