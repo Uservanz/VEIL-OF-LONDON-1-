@@ -162,7 +162,7 @@ func _build_world() -> void:
 		Vector2(5350, FLOOR_Y)
 	]
 
-	for i in range(mini(npc_positions.size(), npc_names.size(), npc_jobs.size())):
+	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
 		var npc := Node2D.new()
 		npc.name = "NPC_" + str(i + 1)
 		npc.position = npc_positions[i]
