@@ -107,7 +107,7 @@ func _update_day_night() -> void:
 		period = "NIGHT"
 
 	var clock_text := "%02d:%02d" % [hour, minute]
-	day_label.text = "%s • %s • %s • LONDON, 1888" % [period, clock_text, weather_state]
+	day_label.text = "%s • %s • %s" % [period, clock_text, weather_state]
 	day_label.add_theme_color_override(
 		"font_color",
 		Color("#E9C27C").lerp(Color("#AFC3E0"), night_strength)
@@ -154,7 +154,10 @@ const DAY_END_MINUTES := 18 * 60
 const DAY_START_OFFSET_SECONDS := 120.0 # Begin at 08:00.
 const LIGHT_TRANSITION_SECONDS := 60.0
 const WEATHER_CYCLE_SECONDS := 900.0
+const WORLD_EVENT_CYCLE_SECONDS := 960.0
+const WORLD_EVENT_PHASE_SECONDS := 240.0
 var weather_state := "CLEAR"
+var world_event_state := "QUIET_STREETS"
 var night_strength := 0.0
 var world_modulate: CanvasModulate
 
@@ -186,6 +189,7 @@ var joystick: VirtualJoystick
 var status_label: Label
 var reputation_label: Label
 var day_label: Label
+var world_event_label: Label
 var wanted_label: Label
 var arrest_label: Label
 
@@ -963,8 +967,8 @@ func _build_hud() -> void:
 
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 16)
-	panel.custom_minimum_size = Vector2(286, 150)
-	panel.size = Vector2(286, 150)
+	panel.custom_minimum_size = Vector2(286, 164)
+	panel.size = Vector2(286, 164)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035, 0.045, 0.065, 0.9)
 	panel_style.border_color = Color("#8D7657")
@@ -1007,6 +1011,11 @@ func _build_hud() -> void:
 	day_label.add_theme_color_override("font_color", Color("#9DA8B7"))
 	day_label.add_theme_font_size_override("font_size", 11)
 	col.add_child(day_label)
+	world_event_label = Label.new()
+	world_event_label.text = "CITY EVENT • MARKET GATHERING"
+	world_event_label.add_theme_color_override("font_color", Color("#D7B98B"))
+	world_event_label.add_theme_font_size_override("font_size", 10)
+	col.add_child(world_event_label)
 
 	var notice_panel := PanelContainer.new()
 	notice_panel.position = Vector2(320, 18)
@@ -1232,14 +1241,16 @@ func _on_player_action(action: String) -> void:
 		var distance := player.global_position.distance_to(npc.global_position)
 		var is_guard: bool = npc.get("occupation") == "GUARD"
 
-		if action == "CRIME" and is_guard and distance <= GUARD_RADIUS:
+		var active_guard_radius := GUARD_RADIUS * (1.35 if world_event_state == "GUARD_PATROL" else 1.0)
+		if action == "CRIME" and is_guard and distance <= active_guard_radius:
 			npc.call("alert_guard", player)
 			guards_alerted += 1
 
 		if npc == nearest_target:
 			continue
 
-		if distance <= WITNESS_RADIUS:
+		var active_witness_radius := WITNESS_RADIUS * (1.3 if world_event_state == "MARKET_GATHERING" else 1.0)
+		if distance <= active_witness_radius:
 			npc.call("react_to_action", action)
 			witnesses += 1
 
@@ -1268,7 +1279,7 @@ func _on_citizen_crime_reported(reporter_name: String) -> void:
 	_show_notice(reporter_name + " reported your crime to the authorities!")
 
 	var nearest_guard: Node2D = null
-	var nearest_distance := GUARD_RADIUS
+	var nearest_distance := GUARD_RADIUS * (1.35 if world_event_state == "GUARD_PATROL" else 1.0)
 
 	for npc in npcs:
 		if not is_instance_valid(npc):
@@ -1465,6 +1476,33 @@ func _update_prison_guard() -> void:
 		body.color = Color("#8A3438") if escape_guard_alert else Color("#202B3B")
 
 
+func _update_world_event() -> void:
+	var event_elapsed := fposmod(world_time, WORLD_EVENT_CYCLE_SECONDS)
+	var event_index := int(floor(event_elapsed / WORLD_EVENT_PHASE_SECONDS))
+	var next_state := "MARKET_GATHERING"
+	var event_title := "MARKET GATHERING"
+	var event_description := "More citizens are gathering in the streets."
+	match event_index:
+		1:
+			next_state = "GUARD_PATROL"
+			event_title = "GUARD PATROL"
+			event_description = "The city watch is patrolling a wider area."
+		2:
+			next_state = "FOG_SURGE"
+			event_title = "FOG SURGE"
+			event_description = "A dense bank of fog rolls through London."
+		3:
+			next_state = "LANTERN_VIGIL"
+			event_title = "LANTERN VIGIL"
+			event_description = "Street lanterns burn brighter across the city."
+	if next_state == world_event_state:
+		return
+	world_event_state = next_state
+	if is_instance_valid(world_event_label):
+		world_event_label.text = "CITY EVENT • " + event_title
+	_show_notice("CITY EVENT: " + event_title + ". " + event_description)
+
+
 func _update_weather() -> void:
 	var weather_elapsed := fposmod(world_time, WEATHER_CYCLE_SECONDS)
 	if weather_elapsed < 240.0:
@@ -1506,6 +1544,7 @@ func _process(delta: float) -> void:
 	elif not is_arrested:
 		hud_label.text = "Explore freely • HELP citizens • TALK to meet people"
 
+	_update_world_event()
 	_update_weather()
 	_update_day_night()
 
@@ -1523,7 +1562,11 @@ func _draw() -> void:
 		fog_opacity = 0.035
 	elif weather_state == "STORM":
 		fog_opacity = 0.055
+	if world_event_state == "FOG_SURGE":
+		fog_opacity += 0.035
 	var fog_speed := 7.0 if weather_state == "CLEAR" else 15.0
+	if world_event_state == "FOG_SURGE":
+		fog_speed += 8.0
 	for i in range(24):
 		var fog_y := 120.0 + float(i) * 103.0
 		var fog_x := fposmod(world_time * (fog_speed + float(i % 4) * 3.0) + float(i) * 510.0, WORLD_WIDTH + 500.0) - 250.0
@@ -1535,8 +1578,9 @@ func _draw() -> void:
 	for i in range(lamp_positions.size()):
 		var lamp := lamp_positions[i]
 		var flicker := 0.85 + sin(world_time * 8.0 + i) * 0.08
-		var outer_glow := 0.055 + night_strength * 0.17
-		var inner_glow := 0.08 + night_strength * 0.24
+		var lantern_event_boost := 1.45 if world_event_state == "LANTERN_VIGIL" else 1.0
+		var outer_glow := (0.055 + night_strength * 0.17) * lantern_event_boost
+		var inner_glow := (0.08 + night_strength * 0.24) * lantern_event_boost
 
 		draw_circle(
 			lamp + Vector2(0, -35),
