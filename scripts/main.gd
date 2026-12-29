@@ -291,14 +291,14 @@ func _build_world() -> void:
 func _spawn_unique_npc(character_name: String, occupation: String, spawn_position: Vector2, node_name: String) -> Node2D:
 	# Protect named characters from duplicate instances if a district or room is rebuilt.
 	for existing in get_tree().get_nodes_in_group("unique_story_character"):
-		if is_instance_valid(existing) and str(existing.get_meta("unique_character_id", "")) == character_name:
+		if is_instance_valid(existing) and str(existing.get_meta("unique_character_id", "")) == node_name:
 			return existing as Node2D
 
 	var npc := Node2D.new()
 	npc.name = node_name
 	npc.position = spawn_position
 	npc.set_script(NPCScript)
-	npc.set_meta("unique_character_id", character_name)
+	npc.set_meta("unique_character_id", node_name)
 	npc.add_to_group("unique_story_character")
 	# Set identity before add_child so _ready() sees the correct character data.
 	npc.set("npc_name", character_name)
@@ -731,7 +731,7 @@ func _build_interior() -> void:
 	add_child(room_label)
 
 	# This named resident also has exactly one persistent instance.
-	_spawn_unique_npc("Alistair Crowe", "MERCHANT", Vector2(6880, FLOOR_Y), "House_Merchant")
+	_spawn_unique_npc("Alistair Crowe", "MERCHANT", WorldLayout.ALISTAIR_CROWE_HOME, "story_alistair_crowe")
 	building_interior = false
 
 
