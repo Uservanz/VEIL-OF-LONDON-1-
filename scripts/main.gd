@@ -139,7 +139,7 @@ var building_interior := false
 var world_time := 0.0
 var save_timer := 0.0
 const SAVE_INTERVAL_SECONDS := 20.0
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_PATH := "user://veil_of_london_save.cfg"
 var notice_time := 6.0
 
@@ -269,6 +269,40 @@ func _load_game() -> void:
 			npc.set("report_timer", clampf(float(memory.get("report_timer", 0.0)), 0.0, report_delay))
 			npc.call("update_mood")
 
+	# Restore the current play session, including locations that use temporary player states.
+	is_inside_interior = bool(config.get_value("session", "is_inside_interior", false))
+	var saved_exterior: Variant = config.get_value("session", "saved_exterior_position", HOUSE_DOOR_POSITION)
+	if saved_exterior is Vector2:
+		var exterior_position: Vector2 = saved_exterior
+		if exterior_position.x >= 32.0 and exterior_position.x <= WORLD_WIDTH - 32.0 and exterior_position.y >= 32.0 and exterior_position.y <= WORLD_HEIGHT - 32.0:
+			saved_exterior_position = exterior_position
+	else:
+		saved_exterior_position = HOUSE_DOOR_POSITION
+
+	is_arrested = bool(config.get_value("session", "is_arrested", false))
+	if is_arrested:
+		var saved_city: Variant = config.get_value("session", "saved_city_position", CITY_RETURN_POSITION)
+		if saved_city is Vector2:
+			var city_position: Vector2 = saved_city
+			if city_position.x >= 32.0 and city_position.x <= WORLD_WIDTH - 32.0 and city_position.y >= 32.0 and city_position.y <= WORLD_HEIGHT - 32.0:
+				saved_city_position = city_position
+			else:
+				saved_city_position = CITY_RETURN_POSITION
+		else:
+			saved_city_position = CITY_RETURN_POSITION
+		arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE)
+		escape_progress = clampi(int(config.get_value("session", "escape_progress", 0)), 0, 3)
+		player.global_position = JAIL_CELL_POSITION
+		player.velocity = Vector2.ZERO
+		player.set_physics_process(false)
+		player.set_process(false)
+		escape_button.visible = true
+		arrest_label.text = "STATUS: IN PRISON"
+	else:
+		arrest_timer = 0.0
+		escape_progress = 0
+		escape_button.visible = false
+
 	wanted_score = clampi(int(config.get_value("world", "wanted_score", 0)), 0, 100)
 	_update_wanted_level()
 	status_label.text = "IDENTITY: " + status
@@ -303,6 +337,12 @@ func _save_game() -> void:
 			"report_timer": maxf(0.0, float(npc.get("report_timer")))
 		}
 	config.set_value("progress", "npc_memory", npc_memory)
+	config.set_value("session", "is_arrested", is_arrested)
+	config.set_value("session", "arrest_timer", maxf(0.0, arrest_timer))
+	config.set_value("session", "saved_city_position", saved_city_position)
+	config.set_value("session", "escape_progress", escape_progress)
+	config.set_value("session", "is_inside_interior", is_inside_interior)
+	config.set_value("session", "saved_exterior_position", saved_exterior_position)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save VEIL OF LONDON progress: " + str(error))
