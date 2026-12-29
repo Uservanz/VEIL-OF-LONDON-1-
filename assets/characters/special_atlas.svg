@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="576" height="480" viewBox="0 0 576 480" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="1056" viewBox="0 0 576 1056" shape-rendering="crispEdges">
 <defs>
  <g id="crowe">
   <rect x="32" y="76" width="32" height="13" fill="#171923"/><rect x="36" y="47" width="24" height="32" fill="#252b3b"/>
@@ -46,6 +46,54 @@
   <rect x="27" y="56" width="7" height="23" fill="#c4c0b4"/><rect x="62" y="56" width="7" height="23" fill="#c4c0b4"/>
   <rect x="35" y="81" width="11" height="8" fill="#171a20"/><rect x="51" y="81" width="12" height="8" fill="#171a20"/>
  </g>
+
+ <g id="crimson_oath">
+  <path d="M29 77h38v12H29z" fill="#100c14"/><path d="M34 47h28l16 34H18z" fill="#661c2d" stroke="#a84b50" stroke-width="2"/>
+  <path d="M38 27h20v25H38z" fill="#9b6b5e"/><path d="M34 29L31 12 44 18 48 7 54 18 66 11 62 31 58 40H38z" fill="#24131e"/>
+  <path d="M41 35h5v4h-5zM53 35h5v4h-5z" fill="#e0b77b"/><path d="M44 46h12l-6 5z" fill="#3b1724"/>
+  <path d="M34 51l-13 26 13 4 9-24M62 51l13 26-13 4-9-24" fill="#8a2637"/>
+  <path d="M47 53h4v16h-4z" fill="#d0a66b"/><path d="M30 20l-9 10 11 2M66 20l9 10-11 2" fill="#351722"/>
+ </g>
+ <g id="fallen_noble">
+  <path d="M30 78h36v11H30z" fill="#11131a"/><path d="M34 49h28l12 31H22z" fill="#242331" stroke="#a58a57" stroke-width="2"/>
+  <path d="M39 27h19v25H39z" fill="#c18e75"/><path d="M35 26l2-14 10 7 4-12 5 12 10-7 1 15z" fill="#17131c" stroke="#b79a5e" stroke-width="2"/>
+  <path d="M41 36h4v3h-4zM53 36h4v3h-4z" fill="#19151b"/><path d="M45 46h10v3H45z" fill="#67443d"/>
+  <path d="M35 51l-10 28 12 2 7-24M61 51l10 28-12 2-7-24" fill="#302a3b"/>
+  <path d="M45 53h8v22h-8z" fill="#a98a4f"/><path d="M47 56h4v4h-4z" fill="#e0c88a"/>
+  <path d="M28 59l-8 18 10 3M68 59l8 18-10 3" fill="#17131c"/>
+ </g>
+ <g id="white_reaper">
+  <path d="M29 78h38v11H29z" fill="#11131a"/><path d="M34 47h28l13 33H21z" fill="#b9bbc0" stroke="#6b707a" stroke-width="2"/>
+  <path d="M35 28q2-20 14-20t14 20v28H35z" fill="#e0ded7"/><path d="M32 29L35 9 48 17 64 8 66 31 58 53H38z" fill="#e8e5dc"/>
+  <path d="M39 34h20v18H39z" fill="#30343e"/><path d="M42 39h4v3h-4zM53 39h4v3h-4z" fill="#d8c9a8"/>
+  <path d="M34 50l-12 29 12 2 8-24M62 50l12 29-12 2-8-24" fill="#aeb2b8"/>
+  <path d="M45 53h8v18h-8z" fill="#777e88"/><path d="M28 58l-8 18 10 4M68 58l8 18-10 4" fill="#d4d2cc"/>
+  <path d="M42 23l6-8 6 8" fill="none" stroke="#858b95" stroke-width="3"/>
+ </g>
+ <g id="masked">
+  <path d="M30 78h36v11H30z" fill="#11111a"/><path d="M34 47h28l13 33H21z" fill="#272039" stroke="#66518c" stroke-width="2"/>
+  <path d="M36 25q2-17 12-17t12 17v29H36z" fill="#16131f"/><path d="M34 25h28v30H34z" fill="#211b31"/>
+  <path d="M39 30h18v22H39z" fill="#d1c7b8"/><path d="M42 36h3v3h-3zM52 36h3v3h-3z" fill="#34263f"/>
+  <path d="M48 41l-4 8h8z" fill="#897a9c"/><path d="M34 50l-13 29 13 2 8-24M62 50l13 29-13 2-8-24" fill="#3c2c57"/>
+  <path d="M28 20l-8 20 10-3M68 20l8 20-10-3" fill="#1a1427"/><path d="M45 56h6v17h-6z" fill="#80709d"/>
+ </g>
+ <g id="mechanist">
+  <path d="M30 78h36v11H30z" fill="#10151b"/><path d="M34 48h28l13 32H21z" fill="#334c5a" stroke="#a17a4b" stroke-width="2"/>
+  <path d="M38 27h20v25H38z" fill="#b9866c"/><path d="M34 25l4-14h20l6 14v8H34z" fill="#8d7958" stroke="#d0ae71" stroke-width="2"/>
+  <path d="M39 34h19v12H39z" fill="#3b4249"/><circle cx="44" cy="40" r="3" fill="#d9b66e"/><circle cx="54" cy="40" r="3" fill="#d9b66e"/>
+  <path d="M34 51l-12 27 12 2 8-24M62 51l12 27-12 2-8-24" fill="#263d4a"/>
+  <circle cx="27" cy="56" r="8" fill="#9a7748" stroke="#d3b16e" stroke-width="2"/><circle cx="27" cy="56" r="3" fill="#202832"/>
+  <path d="M46 53h8v20h-8z" fill="#a98754"/><path d="M45 59h10M45 65h10" stroke="#28333a" stroke-width="2"/>
+ </g>
+ <g id="fallen_angel">
+  <path d="M30 78h36v11H30z" fill="#11131b"/><path d="M34 48h28l14 32H20z" fill="#242331" stroke="#847c9d" stroke-width="2"/>
+  <path d="M38 27h20v25H38z" fill="#c18e7c"/><path d="M35 27q-2-18 14-18t15 18v8H35z" fill="#d6d1c8"/>
+  <path d="M41 36h4v3h-4zM53 36h4v3h-4z" fill="#292330"/><path d="M45 46h10v3H45z" fill="#76535a"/>
+  <path d="M35 52Q12 37 8 20Q27 27 39 48z" fill="#d7d3cc" stroke="#8e8799" stroke-width="2"/>
+  <path d="M61 52Q84 37 88 20Q69 27 57 48z" fill="#777486" stroke="#c4bdc9" stroke-width="2"/>
+  <path d="M34 53l-10 26 12 2 7-24M62 53l10 26-12 2-7-24" fill="#343140"/>
+  <path d="M38 12l10-8 10 8" fill="none" stroke="#c7a86d" stroke-width="3"/><path d="M47 55h4v19h-4z" fill="#a99167"/>
+ </g>
 </defs>
 <g transform="translate(0,0)"><use href="#crowe" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
 <g transform="translate(96,0)"><use href="#crowe" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
@@ -77,4 +125,40 @@
 <g transform="translate(288,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
 <g transform="translate(384,384)"><use href="#surgeon" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
 <g transform="translate(480,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,480)"><use href="#crimson_oath" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,480)"><use href="#crimson_oath" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,480)"><use href="#crimson_oath" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,480)"><use href="#crimson_oath" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,480)"><use href="#crimson_oath" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,480)"><use href="#crimson_oath" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,576)"><use href="#fallen_noble" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,576)"><use href="#fallen_noble" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,576)"><use href="#fallen_noble" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,576)"><use href="#fallen_noble" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,576)"><use href="#fallen_noble" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,576)"><use href="#fallen_noble" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,672)"><use href="#white_reaper" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,672)"><use href="#white_reaper" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,672)"><use href="#white_reaper" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,672)"><use href="#white_reaper" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,672)"><use href="#white_reaper" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,672)"><use href="#white_reaper" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,768)"><use href="#masked" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,768)"><use href="#masked" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,768)"><use href="#masked" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,768)"><use href="#masked" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,768)"><use href="#masked" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,768)"><use href="#masked" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,864)"><use href="#mechanist" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,864)"><use href="#mechanist" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,864)"><use href="#mechanist" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,864)"><use href="#mechanist" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,864)"><use href="#mechanist" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,864)"><use href="#mechanist" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,960)"><use href="#fallen_angel" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,960)"><use href="#fallen_angel" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,960)"><use href="#fallen_angel" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,960)"><use href="#fallen_angel" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,960)"><use href="#fallen_angel" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,960)"><use href="#fallen_angel" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
 </svg>
