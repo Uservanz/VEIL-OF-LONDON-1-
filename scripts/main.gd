@@ -758,7 +758,7 @@ func _on_special_interaction(role: String, message: String) -> void:
 		return
 
 	discovered_clues.append(role)
-	_show_notice(message + "  Clues discovered: " + str(discovered_clues.size()) + "/5")
+	_show_notice(message + "  Clues discovered: " + str(discovered_clues.size()) + "/6")
 
 
 func _on_npc_nearby(message: String) -> void:
