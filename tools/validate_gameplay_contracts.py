@@ -82,7 +82,7 @@ for marker, description in [
     ('config.set_value("session", "is_inside_interior", is_inside_interior)', "building interior state persistence"),
     ('config.set_value("session", "saved_exterior_position", saved_exterior_position)', "building return position persistence"),
     ('is_arrested = bool(config.get_value("session", "is_arrested", false))', "prison state restore"),
-    ('arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE)', "prison timer restore"),
+    ('arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE * 8.0)', "prison timer restore range"),
     ('escape_progress = clampi(int(config.get_value("session", "escape_progress", 0)), 0, 3)', "prison escape progress restore"),
     ('is_inside_interior = bool(config.get_value("session", "is_inside_interior", false))', "building interior state restore"),
     ('player.set_physics_process(false)', "player pause while restoring prison state"),
