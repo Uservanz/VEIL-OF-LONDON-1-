@@ -138,8 +138,10 @@ func _process(delta: float) -> void:
 			"attack":
 				character_sprite.play("attack")
 				character_sprite.position.x = float(facing) * 5.0
+				character_sprite.scale = Vector2(1.04, 0.98)
 			"talk":
 				character_sprite.play("talk")
+				character_sprite.position.y = -8.0 + roundf(sin(animation_time * 14.0) * 1.0)
 			_:
 				if velocity.length() < 10.0:
 					character_sprite.play("idle")
@@ -285,20 +287,17 @@ func _create_character_frames() -> SpriteFrames:
 	frames.add_animation("jump")
 	frames.set_animation_loop("jump", false)
 	frames.set_animation_speed("jump", 12.0)
-	for frame_index in [2, 3, 4, 5]:
-		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 0))
+	frames.add_frame("jump", _atlas_frame(atlas, 0, 0))
 
 	frames.add_animation("attack")
 	frames.set_animation_loop("attack", false)
 	frames.set_animation_speed("attack", 15.0)
-	for frame_index in [1, 2, 3, 4, 5]:
-		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 0))
+	frames.add_frame("attack", _atlas_frame(atlas, 0, 0))
 
 	frames.add_animation("talk")
 	frames.set_animation_loop("talk", true)
-	frames.set_animation_speed("talk", 5.0)
-	for frame_index in [0, 1, 0, 1]:
-		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("talk", 4.0)
+	frames.add_frame("talk", _atlas_frame(atlas, 0, 0))
 	return frames
 
 
