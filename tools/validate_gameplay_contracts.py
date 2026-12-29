@@ -68,11 +68,11 @@ for marker, description in [
     ('position = position.move_toward(work_position, movement_speed * delta)', "working NPCs move to their workplace"),
     ('position = position.move_toward(home_position, movement_speed * delta)', "resting NPCs return home"),
     ("func set_city_time(hour: float, is_day: bool) -> void:", "occupation-based NPC day/night schedule"),
-    ('next_routine = "WORKING" if is_day else "ALERT_PATROL"', "night guard patrol schedule"),
+    ('"GUARD":\n            next_routine = "RESTING"', "stationary guard schedule"),
+    ('if occupation == "GUARD":\n        # City guards are stationary sentries', "stationary guard update behavior"),
     ("func set_city_activity(is_raining: bool, event_state: String) -> void:", "NPC city activity handler"),
     ("routine = scheduled_routine", "return to occupation schedule after city events"),
     ("if is_fixed_story_anchor:", "fixed story anchor protection in city activity"),
-    ('"ALERT_PATROL" if occupation == "GUARD" else scheduled_routine', "occupation-aware guard patrol activity"),
     ('if routine == "SEEKING_SHELTER":', "shelter routine behavior"),
     ('if routine == "MARKET_GATHERING" or routine == "ALERT_PATROL":', "city event movement behavior"),
 ]:
