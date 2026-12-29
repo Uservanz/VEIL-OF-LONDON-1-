@@ -63,10 +63,12 @@ class VirtualJoystick extends Control:
 		draw_circle(knob, 20.0, Color("#39333A"))
 
 
+const WorldLayout = preload("res://scripts/world_layout.gd")
 const PlayerScript = preload("res://scripts/player.gd")
 const NPCScript = preload("res://scripts/npc.gd")
 
-const WORLD_WIDTH := 12000.0
+const WORLD_WIDTH := WorldLayout.WORLD_WIDTH
+const WORLD_HEIGHT := WorldLayout.WORLD_HEIGHT
 const FLOOR_Y := 454.0
 
 const WITNESS_RADIUS := 300.0
@@ -119,51 +121,6 @@ var arrest_label: Label
 
 var jail_guard: Node2D
 
-var npc_names := [
-	"Thomas Blackwood",
-	"Arthur Whitmore",
-	"Edmund Graves",
-	"William Ashford",
-	"Lady Eleanor",
-	"The Hollow King",
-	"The Red Veil",
-	"The Pale Surgeon",
-	"Martha Bell",
-	"Samuel Finch",
-	"Isabel Moore",
-	"Henry Doyle",
-	"Clara Whitlock",
-	"Jonas Reed",
-	"The Crimson Oath",
-	"The Fallen Noble",
-	"The White Reaper",
-	"The Masked",
-	"The Mechanist",
-	"The Fallen Angel"
-]
-
-var npc_jobs := [
-	"WORKER",
-	"MERCHANT",
-	"GUARD",
-	"DOCTOR",
-	"NOBLE",
-	"NOBLE",
-	"MERCHANT",
-	"DOCTOR",
-	"WORKER",
-	"MERCHANT",
-	"NOBLE",
-	"GUARD",
-	"DOCTOR",
-	"WORKER",
-	"VILLAIN",
-	"VILLAIN",
-	"VILLAIN",
-	"VILLAIN",
-	"VILLAIN",
-	"VILLAIN"
-]
 
 
 func _ready() -> void:
@@ -193,8 +150,8 @@ func _build_background() -> void:
 
 func _build_world() -> void:
 	# Large top-down city ground with connected streets and walkable courtyards.
-	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 2600), Color("#171923"))
-	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 2600), Color("#1B2028"))
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, WORLD_HEIGHT), Color("#171923"))
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, WORLD_HEIGHT), Color("#1B2028"))
 
 	# Main east-west boulevard and secondary lanes.
 	_add_rect(Vector2(0, 380), Vector2(WORLD_WIDTH, 170), Color("#34313A"))
@@ -206,9 +163,9 @@ func _build_world() -> void:
 
 	# Cross streets connect all districts; the map remains one continuous space.
 	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0, 8250.0, 9700.0, 11000.0]:
-		_add_rect(Vector2(road_x, 0), Vector2(120, 1800), Color("#302E38"))
-		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, 1800), Color("#5C514B"))
-		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, 1800), Color("#5C514B"))
+		_add_rect(Vector2(road_x, 0), Vector2(120, WORLD_HEIGHT), Color("#302E38"))
+		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, WORLD_HEIGHT), Color("#5C514B"))
+		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, WORLD_HEIGHT), Color("#5C514B"))
 
 	# Courtyards and paved squares give the districts distinct silhouettes.
 	for square in [Vector2(220, 620), Vector2(1120, 620), Vector2(2600, 620), Vector2(4200, 620), Vector2(5750, 620), Vector2(7600, 620), Vector2(9000, 620), Vector2(10400, 620)]:
@@ -282,6 +239,7 @@ func _build_world() -> void:
 	_add_topdown_district(Vector2(350, 1490), "RIVERSIDE WARD")
 	_add_topdown_district(Vector2(3900, 1490), "FOGBOUND ALLEYS")
 	_add_topdown_district(Vector2(7900, 1490), "OLD CEMETERY")
+	_add_topdown_district(Vector2(5450, 1800), "SOUTHERN WARDS")
 
 	# Warm street lamps and small planted courtyards.
 	lamp_positions.clear()
@@ -296,22 +254,14 @@ func _build_world() -> void:
 	# The Hollow King: secluded Blackwell courtyard.
 	# The Red Veil: East Docks.
 	# The Pale Surgeon: Blackwell's medical quarter.
-	var npc_positions := [
-		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
-		Vector2(5700, 600), Vector2(4200, 600), Vector2(1980, 600), Vector2(3900, 620),
-		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
-		Vector2(6100, 500), Vector2(6650, 600),
-		# Six main villains: one authored location each, distributed by origin.
-		Vector2(700, 650),   # The Crimson Oath — Old Market / Bloodline
-		Vector2(5900, 650),  # The Fallen Noble — North Gate / Cursed Crown
-		Vector2(4600, 650),  # The White Reaper — Blackwell / Hollow Soul
-		Vector2(2450, 650),  # The Masked — East Docks / Void Fragment
-		Vector2(3150, 650),  # The Mechanist — East Docks / Artificial Core
-		Vector2(7000, 680)   # The Fallen Angel — North Gate / Fallen Halo
-	]
-	# Each named character has one fixed instance. Alistair is created in his home below.
-	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
-		_spawn_unique_npc(npc_names[i], npc_jobs[i], npc_positions[i], "NPC_" + str(i + 1))
+	# Canonical named-character registry: stable IDs and coordinates live in world_layout.gd.
+	for entry in WorldLayout.STORY_NPCS:
+		_spawn_unique_npc(
+			entry["name"],
+			entry["occupation"],
+			entry["position"],
+			entry["id"]
+		)
 
 	# Additional named civilians populate the newly opened districts at authored positions.
 	var expansion_citizens := [
@@ -333,9 +283,9 @@ func _build_world() -> void:
 
 	# A continuous outer boundary keeps the player inside the explorable city.
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 2588), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(12, 1300), Vector2(24, 2600))
-	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 1300), Vector2(24, 2600))
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, WORLD_HEIGHT - 12.0), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(12, WORLD_HEIGHT * 0.5), Vector2(24, WORLD_HEIGHT))
+	_add_world_boundary(Vector2(WORLD_WIDTH - 12, WORLD_HEIGHT * 0.5), Vector2(24, WORLD_HEIGHT))
 
 
 func _spawn_unique_npc(character_name: String, occupation: String, spawn_position: Vector2, node_name: String) -> Node2D:
@@ -386,6 +336,17 @@ func _add_pixel_world_details() -> void:
 
 
 func _add_pixel_tree(pos: Vector2) -> void:
+	# Tree canopy is decorative; the trunk gets a compact physical obstacle.
+	var obstacle := StaticBody2D.new()
+	obstacle.name = "TreeTrunkCollision"
+	obstacle.position = pos + Vector2(0, 10)
+	var trunk_collision := CollisionShape2D.new()
+	var trunk_shape := CircleShape2D.new()
+	trunk_shape.radius = 16.0
+	trunk_collision.shape = trunk_shape
+	obstacle.add_child(trunk_collision)
+	add_child(obstacle)
+
 	var shadow := Polygon2D.new()
 	shadow.polygon = PackedVector2Array([
 		Vector2(-28, 16), Vector2(-16, 6), Vector2(18, 6),
@@ -792,7 +753,7 @@ func _build_player() -> void:
 	camera.limit_left = 0
 	camera.limit_right = int(WORLD_WIDTH)
 	camera.limit_top = 0
-	camera.limit_bottom = 2600
+	camera.limit_bottom = int(WORLD_HEIGHT)
 	player.add_child(camera)
 	camera.enabled = true
 	camera.make_current()
@@ -1331,10 +1292,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, WORLD_WIDTH, 1800), Color("#090D19"))
+	draw_rect(Rect2(0, 0, WORLD_WIDTH, WORLD_HEIGHT), Color("#090D19"))
 
 	# Soft fog layers drift through the streets instead of using a side-scroller sky.
-	for i in range(16):
+	for i in range(24):
 		var fog_y := 120.0 + float(i) * 103.0
 		var fog_x := fposmod(world_time * (8.0 + float(i % 4) * 3.0) + float(i) * 510.0, WORLD_WIDTH + 500.0) - 250.0
 		draw_rect(
@@ -1360,7 +1321,7 @@ func _draw() -> void:
 
 	for i in range(220):
 		var rx := fposmod(float(i * 83) + world_time * 150.0, WORLD_WIDTH)
-		var ry := fposmod(float(i * 47) + world_time * 240.0, 1800.0)
+		var ry := fposmod(float(i * 47) + world_time * 240.0, WORLD_HEIGHT)
 
 		draw_line(
 			Vector2(rx, ry),
@@ -1369,7 +1330,7 @@ func _draw() -> void:
 			1.0
 		)
 
-	for i in range(8):
+	for i in range(13):
 		var y := 180.0 + float(i) * 190.0
 		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, WORLD_WIDTH)
 
