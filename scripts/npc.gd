@@ -196,15 +196,15 @@ func set_world_weather(new_weather: String) -> void:
         current_weather = new_weather
 
 func set_city_activity(is_raining: bool, event_state: String) -> void:
-    # Keep fixed story anchors intact; only adjust ambient civilian routine pacing.
-    if is_story_character:
+    # Fixed story anchors never enter ambient civilian routines.
+    if is_fixed_story_anchor:
         return
     if is_raining:
         routine = "SEEKING_SHELTER"
     elif event_state == "MARKET_GATHERING":
         routine = "MARKET_GATHERING"
     elif event_state == "GUARD_PATROL":
-        routine = "ALERT_PATROL" if is_guard else "NORMAL"
+        routine = "ALERT_PATROL" if occupation == "GUARD" else "NORMAL"
     else:
         routine = "NORMAL"
 
@@ -470,10 +470,25 @@ func _process(delta: float) -> void:
 
 func update_routine(delta: float) -> void:
     # Named story characters stay at their authored narrative locations.
-    # Ordinary citizens continue to use the dynamic daily routine below.
     if is_fixed_story_anchor:
         routine = "RESTING"
         position = home_position
+        return
+
+    # Weather and city events temporarily override the ordinary work/rest cycle.
+    if routine == "SEEKING_SHELTER":
+        var shelter_direction := home_position - position
+        if shelter_direction.length() > 8.0:
+            position += shelter_direction.normalized() * movement_speed * 1.35 * delta
+        return
+    if routine == "MARKET_GATHERING" or routine == "ALERT_PATROL":
+        var activity_radius := 115.0 if routine == "MARKET_GATHERING" else 155.0
+        if position.distance_to(home_position) >= activity_radius:
+            wander_direction = (home_position - position).normalized()
+        elif randf() < delta * 0.45:
+            wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
+        if wander_direction != Vector2.ZERO:
+            position += wander_direction * movement_speed * delta
         return
 
     if routine_clock >= 20.0:
