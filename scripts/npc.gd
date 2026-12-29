@@ -28,6 +28,7 @@ var routine_clock := 0.0
 var movement_speed := 12.0
 var routine := "WORKING"
 var is_interacting := false
+var talk_animation_time := 0.0
 
 var clothes := Color(0.32, 0.25, 0.22)
 var character_sprite: AnimatedSprite2D
@@ -210,6 +211,7 @@ func update_mood() -> void:
 
 func interact() -> void:
     is_interacting = true
+    talk_animation_time = 1.2
 
     var available_dialogues: Array
     if special_dialogues.has(npc_name):
@@ -331,9 +333,17 @@ func _process(delta: float) -> void:
     elif not is_interacting:
         update_routine(delta)
 
+    if talk_animation_time > 0.0:
+        talk_animation_time = maxf(0.0, talk_animation_time - delta)
+
     if character_sprite != null:
         var walking := guard_alerted or escape_time > 0.0 or routine == "WALKING"
-        character_sprite.play("walk" if walking else "idle")
+        if talk_animation_time > 0.0:
+            character_sprite.play("talk")
+            character_sprite.position.y = -8.0 + sin(walk_clock * 13.0) * 1.5
+        else:
+            character_sprite.play("walk" if walking else "idle")
+            character_sprite.position.y = -8.0
         character_sprite.flip_h = wander_direction.x < 0.0
         if mood == "AFRAID":
             character_sprite.modulate = Color(1.0, 0.78, 0.78)
@@ -410,6 +420,13 @@ func _refresh_character_frames() -> void:
     frames.set_animation_speed("walk", 7.0)
     for frame_index in range(1, 6):
         frames.add_frame("walk", _npc_atlas_frame(atlas, frame_index, row))
+
+    frames.add_animation("talk")
+    frames.set_animation_loop("talk", true)
+    frames.set_animation_speed("talk", 4.0)
+    for frame_index in [0, 1, 0, 1]:
+        frames.add_frame("talk", _npc_atlas_frame(atlas, frame_index, row))
+
     character_sprite.sprite_frames = frames
     character_sprite.play("idle")
 
