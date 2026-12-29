@@ -124,6 +124,10 @@ jobs:
         run: |
           godot --headless --editor --path "$GITHUB_WORKSPACE" --import
 
+      - name: Run headless scene startup smoke test
+        run: |
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 10 --verbose
+
       - name: Export Android APK
         run: |
           mkdir -p build
