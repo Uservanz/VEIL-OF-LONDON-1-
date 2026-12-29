@@ -134,7 +134,13 @@ jobs:
 
       - name: Run headless scene startup smoke test
         run: |
-          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 10 --verbose
+          set -o pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 10 --verbose 2>&1 | tee godot-startup.log
+
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR: Failed to load" godot-startup.log; then
+            echo "Godot startup reported a script loading error."
+            exit 1
+          fi
 
       - name: Export Android APK
         run: |
