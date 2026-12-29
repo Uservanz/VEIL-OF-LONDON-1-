@@ -190,6 +190,14 @@ func set_personality() -> void:
             personality = personalities.pick_random()
 
 
+func set_story_anchor_position(new_position: Vector2) -> void:
+    if not is_fixed_story_anchor:
+        return
+    home_position = new_position
+    home_x = new_position.x
+    position = new_position
+
+
 func set_occupation(job: String) -> void:
     occupation = job
 
@@ -514,7 +522,7 @@ func _refresh_character_frames() -> void:
         atlas = load("res://assets/characters/special_atlas.svg") as Texture2D
         row = special_row
     else:
-        atlas = load("res://assets/characters/npc_atlas.svg") as Texture2D
+        atlas = load("res://assets/characters/npc_gothic_atlas.svg") as Texture2D
         match occupation:
             "MERCHANT", "NOBLE":
                 row = 1
@@ -526,10 +534,12 @@ func _refresh_character_frames() -> void:
                 row = 0
     frames.add_animation("idle")
     frames.set_animation_loop("idle", true)
+    frames.set_animation_speed("idle", 3.5)
+    frames.add_frame("idle", _npc_atlas_frame(atlas, 0, row))
     frames.add_frame("idle", _npc_atlas_frame(atlas, 0, row))
     frames.add_animation("walk")
     frames.set_animation_loop("walk", true)
-    frames.set_animation_speed("walk", 7.0)
+    frames.set_animation_speed("walk", 8.0)
     for frame_index in range(1, 6):
         frames.add_frame("walk", _npc_atlas_frame(atlas, frame_index, row))
 
