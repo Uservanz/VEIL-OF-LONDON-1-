@@ -65,6 +65,7 @@ for marker, description in [
     ('const SAVE_PATH := "user://veil_of_london_save.cfg"', "save path"),
     ("func _load_game() -> void:", "load routine"),
     ("func _save_game() -> void:", "save routine"),
+    ("NOTIFICATION_APPLICATION_PAUSED", "Android pause save hook"),
     ("const SAVE_INTERVAL_SECONDS := 20.0", "autosave interval"),
     ("func _update_day_night() -> void:", "day/night system"),
     ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
