@@ -63,3 +63,12 @@ These are separate characters from The Hollow King, The Red Veil, and The Pale S
 6. Reject the change if any detail is inconsistent or visibly defective.
 
 A successful Android build verifies project import/compilation; it does not by itself certify visual quality. Visual review in-game is still required.
+
+
+## Current in-game integration status
+
+- The player uses `player_outcast.svg`, a 6-frame horizontal 96×96 atlas. Its secondary pose overlays are kept inside their intended atlas cells; the per-frame offset correction prevents the pose details from drifting into the next cell.
+- Player locomotion uses the authored horizontal frames for walk/run, with blended movement speed, a restrained body bob, and coat sway. The current jump and attack clips are temporary re-sequencings of existing atlas poses, not dedicated hand-authored jump/attack artwork.
+- Ordinary NPCs use `npc_gothic_atlas.svg` (six columns, four occupation rows) so their visual treatment matches the gothic direction. Named characters continue to use their dedicated rows in `special_atlas.svg`.
+- Story anchors now expose `set_story_anchor_position()`; a scripted scene must update the canonical home anchor through this method so the fixed-position guard does not snap the character back.
+- This integration is a foundation pass, not final animation approval. Dedicated eight-direction movement, unique attack/hit/jump/transform poses, and frame-by-frame visual review on an Android device remain required before calling the character animation system complete.
