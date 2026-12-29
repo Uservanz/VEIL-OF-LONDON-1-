@@ -372,6 +372,11 @@ func update_routine(delta: float) -> void:
 
         if position.distance_to(home_position) >= 65.0:
             wander_direction = (home_position - position).normalized()
+        elif position.distance_to(home_position) < 12.0:
+            # Pick a new two-dimensional route while remaining in the home area.
+            wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
+            if wander_direction == Vector2.ZERO:
+                wander_direction = Vector2.RIGHT
 
 
 func _create_character_sprite() -> void:
