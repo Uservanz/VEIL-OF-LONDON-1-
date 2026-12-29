@@ -9,7 +9,10 @@ signal attack_performed
 
 const WALK_SPEED := 190.0
 const RUN_SPEED := 285.0
+const MOVE_ACCELERATION := 1250.0
+const MOVE_DECELERATION := 1650.0
 var touch_move := Vector2.ZERO
+var virtual_move := Vector2.ZERO
 var touch_sprint := false
 
 var form := "CITIZEN"
@@ -59,13 +62,19 @@ func set_touch_move(direction: int) -> void:
 		_: touch_move = Vector2.ZERO
 
 
+func set_virtual_move(direction: Vector2) -> void:
+	virtual_move = direction.limit_length(1.0)
+
+
 func set_touch_sprint(enabled: bool) -> void:
 	touch_sprint = enabled
 
 
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if touch_move != Vector2.ZERO:
+	if virtual_move.length() > 0.01:
+		direction = virtual_move
+	elif touch_move != Vector2.ZERO:
 		direction = touch_move
 
 	if direction.length() > 1.0:
@@ -78,7 +87,11 @@ func _physics_process(delta: float) -> void:
 
 	var sprinting := Input.is_key_pressed(KEY_SHIFT) or touch_sprint
 	var target_speed := RUN_SPEED if sprinting else WALK_SPEED
-	velocity = direction * target_speed
+	var target_velocity := direction * target_speed
+	var acceleration := MOVE_ACCELERATION if direction.length() > 0.05 else MOVE_DECELERATION
+	velocity = velocity.move_toward(target_velocity, acceleration * delta)
+	if direction == Vector2.ZERO and velocity.length() < 3.0:
+		velocity = Vector2.ZERO
 	move_and_slide()
 
 	power_cooldown = maxf(0.0, power_cooldown - delta)
@@ -114,7 +127,7 @@ func _process(delta: float) -> void:
 
 	if character_sprite != null:
 		character_sprite.flip_h = facing < 0
-		character_sprite.position = Vector2(0, -8)
+		character_sprite.position = Vector2(0, -8 + roundf(absf(sin(animation_time * 11.0)) * movement_blend))
 		character_sprite.scale = Vector2.ONE
 		match action_state:
 			"jump":
@@ -134,6 +147,7 @@ func _process(delta: float) -> void:
 					character_sprite.play("run")
 				else:
 					character_sprite.play("walk")
+			character_sprite.speed_scale = lerpf(0.9, 1.3, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
 
 
 func perform_jump() -> void:
@@ -252,19 +266,19 @@ func _create_character_frames() -> SpriteFrames:
 
 	frames.add_animation("idle")
 	frames.set_animation_loop("idle", true)
-	frames.set_animation_speed("idle", 5.0)
+	frames.set_animation_speed("idle", 6.0)
 	for frame_index in range(6):
 		frames.add_frame("idle", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("walk")
 	frames.set_animation_loop("walk", true)
-	frames.set_animation_speed("walk", 9.0)
+	frames.set_animation_speed("walk", 12.0)
 	for frame_index in range(6):
 		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 1))
 
 	frames.add_animation("run")
 	frames.set_animation_loop("run", true)
-	frames.set_animation_speed("run", 13.0)
+	frames.set_animation_speed("run", 16.0)
 	for frame_index in range(6):
 		frames.add_frame("run", _atlas_frame(atlas, frame_index, 2))
 
