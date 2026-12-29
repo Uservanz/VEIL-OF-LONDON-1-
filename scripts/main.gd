@@ -54,7 +54,7 @@ class VirtualJoystick extends Control:
 		direction_changed.emit(direction)
 		queue_redraw()
 
-	func _update_day_night() -> void:
+func _update_day_night() -> void:
 	var cycle_elapsed := fposmod(world_time + DAY_START_OFFSET_SECONDS, DAY_CYCLE_SECONDS)
 	var clock_minutes: float
 
@@ -106,7 +106,7 @@ class VirtualJoystick extends Control:
 	)
 
 
-func _draw() -> void:
+	func _draw() -> void:
 		draw_circle(center, radius + 8.0, Color(0.025, 0.035, 0.055, 0.78))
 		draw_arc(center, radius + 7.0, 0.0, TAU, 48, Color("#8D7657"), 3.0, false)
 		draw_circle(center, radius - 5.0, Color(0.11, 0.13, 0.18, 0.72))
