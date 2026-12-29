@@ -92,6 +92,7 @@ var npc_jobs := [
 
 
 func _ready() -> void:
+	y_sort_enabled = true
 	randomize()
 	# Build the HUD first so a later world-startup error cannot leave a blank screen.
 	_build_hud()
@@ -1047,13 +1048,14 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, WORLD_WIDTH, 1800), Color("#090D19"))
 
-	draw_circle(Vector2(1550, 85), 34, Color("#D9D5C5", 0.85))
-	draw_circle(Vector2(1562, 76), 31, Color("#090D19"))
-
-	for i in range(90):
-		var sx := float((i * 137) % 5900)
-		var sy := float((i * 71) % 240)
-		draw_circle(Vector2(sx, sy), 1.2, Color(0.8, 0.83, 0.9, 0.45))
+	# Soft fog layers drift through the streets instead of using a side-scroller sky.
+	for i in range(16):
+		var fog_y := 120.0 + float(i) * 103.0
+		var fog_x := fposmod(world_time * (8.0 + float(i % 4) * 3.0) + float(i) * 510.0, WORLD_WIDTH + 500.0) - 250.0
+		draw_rect(
+			Rect2(Vector2(fog_x, fog_y + sin(world_time * 0.3 + i) * 12.0), Vector2(420, 30)),
+			Color(0.68, 0.74, 0.86, 0.035)
+		)
 
 	for i in range(lamp_positions.size()):
 		var lamp := lamp_positions[i]
@@ -1072,8 +1074,8 @@ func _draw() -> void:
 		)
 
 	for i in range(220):
-		var rx := fposmod(float(i * 83) + world_time * 150.0, 5900.0)
-		var ry := fposmod(float(i * 47) + world_time * 240.0, 540.0)
+		var rx := fposmod(float(i * 83) + world_time * 150.0, WORLD_WIDTH)
+		var ry := fposmod(float(i * 47) + world_time * 240.0, 1800.0)
 
 		draw_line(
 			Vector2(rx, ry),
@@ -1083,8 +1085,8 @@ func _draw() -> void:
 		)
 
 	for i in range(8):
-		var y := 310.0 + float(i) * 23.0
-		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, 5900.0)
+		var y := 180.0 + float(i) * 190.0
+		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, WORLD_WIDTH)
 
 		draw_rect(
 			Rect2(Vector2(drift - 300.0, y + sin(world_time + i) * 5.0), Vector2(340, 15)),
