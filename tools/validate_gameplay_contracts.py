@@ -62,7 +62,7 @@ expected_villains = {
 require(expected_villains.issubset(set(ids)), "One or more of the six main villain anchors are missing.")
 
 for marker, description in [
-    ("const SAVE_PATH := \\"user://veil_of_london_save.cfg\\"", "save path"),
+    ('const SAVE_PATH := "user://veil_of_london_save.cfg"', "save path"),
     ("func _load_game() -> void:", "load routine"),
     ("func _save_game() -> void:", "save routine"),
     ("const SAVE_INTERVAL_SECONDS := 20.0", "autosave interval"),
