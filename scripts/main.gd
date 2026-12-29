@@ -77,7 +77,7 @@ const ARREST_RADIUS := 48.0
 
 const JAIL_SENTENCE := 15.0
 const JAIL_CELL_POSITION := Vector2(1900, FLOOR_Y)
-const CITY_RETURN_POSITION := Vector2(130, FLOOR_Y)
+const CITY_RETURN_POSITION := WorldLayout.PLAYER_START
 
 var player: CharacterBody2D
 var npcs: Array[Node2D] = []
