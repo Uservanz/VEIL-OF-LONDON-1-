@@ -147,7 +147,7 @@ func _process(delta: float) -> void:
 					character_sprite.play("run")
 				else:
 					character_sprite.play("walk")
-			character_sprite.speed_scale = lerpf(0.9, 1.3, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
+				character_sprite.speed_scale = lerpf(0.9, 1.3, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
 
 
 func perform_jump() -> void:
