@@ -70,8 +70,7 @@ var npc_names := [
 	"Isabel Moore",
 	"Henry Doyle",
 	"Clara Whitlock",
-	"Jonas Reed",
-	"Alistair Crowe"
+	"Jonas Reed"
 ]
 
 var npc_jobs := [
@@ -88,8 +87,7 @@ var npc_jobs := [
 	"NOBLE",
 	"GUARD",
 	"DOCTOR",
-	"WORKER",
-	"MERCHANT"
+	"WORKER"
 ]
 
 
@@ -174,13 +172,18 @@ func _build_world() -> void:
 		_add_rect(lamp + Vector2(-10, -31), Vector2(20, 12), Color("#292630"))
 		_add_rect(lamp + Vector2(-6, -28), Vector2(12, 7), Color("#E8AD55"))
 
+	# Authored spawn points: story characters are placed in their narrative districts.
+	# Lady Eleanor: North Gate noble quarter.
+	# The Hollow King: secluded Blackwell courtyard.
+	# The Red Veil: East Docks.
+	# The Pale Surgeon: Blackwell's medical quarter.
 	var npc_positions := [
 		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
-		Vector2(1980, 500), Vector2(2520, 600), Vector2(2950, 500), Vector2(3400, 620),
+		Vector2(5700, 600), Vector2(4200, 600), Vector2(1980, 600), Vector2(3400, 620),
 		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
-		Vector2(6100, 500), Vector2(6650, 600), Vector2(7000, 520)
+		Vector2(6100, 500), Vector2(6650, 600)
 	]
-	# Story characters use authored, fixed positions. They are never randomly spawned.
+	# Each named character has one fixed instance. Alistair is created in his home below.
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
 		_spawn_unique_npc(npc_names[i], npc_jobs[i], npc_positions[i], "NPC_" + str(i + 1))
 
