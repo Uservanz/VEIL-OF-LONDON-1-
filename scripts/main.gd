@@ -497,6 +497,7 @@ func _build_world() -> void:
 	for building in buildings:
 		_add_topdown_building(building[0], building[1], building[2])
 	_add_pixel_world_details()
+	_add_animated_environment_details()
 
 	# New eastern districts and a southern city belt make the world substantially larger.
 	# Every district is part of the same continuous walkable map.
@@ -638,6 +639,32 @@ func _add_pixel_world_details() -> void:
 		_add_rect(puddle_pos + Vector2(5, 2), Vector2(13, 2), Color("#526A70"))
 	for lamp in lamp_positions:
 		_add_pixel_lamp(lamp)
+
+
+func _add_animated_environment_details() -> void:
+	# Shared atlas rows keep each prop's silhouette and palette stable across frames.
+	var animated_props := [
+		[0, Vector2(500, 350)], [0, Vector2(1900, 350)], [0, Vector2(3000, 350)],
+		[0, Vector2(4500, 350)], [0, Vector2(6100, 350)], [0, Vector2(7900, 350)],
+		[0, Vector2(9600, 350)], [0, Vector2(11100, 350)],
+		[1, Vector2(560, 570)], [1, Vector2(1560, 570)], [1, Vector2(2860, 570)],
+		[1, Vector2(4380, 570)], [1, Vector2(6200, 570)], [1, Vector2(7100, 570)],
+		[1, Vector2(8400, 570)], [1, Vector2(10100, 570)],
+		[2, Vector2(700, 200)], [2, Vector2(2600, 200)], [2, Vector2(4300, 200)],
+		[2, Vector2(6000, 200)], [2, Vector2(7800, 200)], [2, Vector2(9500, 200)],
+		[2, Vector2(11000, 200)],
+		[3, Vector2(600, 700)], [3, Vector2(2600, 700)], [3, Vector2(4700, 700)],
+		[3, Vector2(6900, 700)], [3, Vector2(8900, 700)], [3, Vector2(10800, 700)],
+		[3, Vector2(1500, 1350)], [3, Vector2(5200, 1350)], [3, Vector2(9000, 1350)],
+		[3, Vector2(2000, 2250)], [3, Vector2(6000, 2250)], [3, Vector2(10000, 2250)]
+	]
+	for prop in animated_props:
+		var sprite := Sprite2D.new()
+		sprite.set_script(load("res://scripts/animated_environment_sprite.gd"))
+		sprite.animation_row = int(prop[0])
+		sprite.position = prop[1]
+		sprite.z_index = -1 if int(prop[0]) == 1 else 0
+		add_child(sprite)
 
 
 func _add_pixel_tree(pos: Vector2) -> void:
