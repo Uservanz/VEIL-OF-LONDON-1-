@@ -70,7 +70,8 @@ var npc_names := [
 	"Isabel Moore",
 	"Henry Doyle",
 	"Clara Whitlock",
-	"Jonas Reed"
+	"Jonas Reed",
+	"Alistair Crowe"
 ]
 
 var npc_jobs := [
@@ -87,7 +88,8 @@ var npc_jobs := [
 	"NOBLE",
 	"GUARD",
 	"DOCTOR",
-	"WORKER"
+	"WORKER",
+	"MERCHANT"
 ]
 
 
@@ -176,11 +178,17 @@ func _build_world() -> void:
 		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
 		Vector2(1980, 500), Vector2(2520, 600), Vector2(2950, 500), Vector2(3400, 620),
 		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
-		Vector2(6100, 500), Vector2(6650, 600)
+		Vector2(6100, 500), Vector2(6650, 600), Vector2(7000, 520)
 	]
 	# Story characters use authored, fixed positions. They are never randomly spawned.
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
 		_spawn_unique_npc(npc_names[i], npc_jobs[i], npc_positions[i], "NPC_" + str(i + 1))
+
+	# A continuous outer boundary keeps the player inside the explorable city.
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(12, 900), Vector2(24, 1800))
+	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 900), Vector2(24, 1800))
 
 
 func _spawn_unique_npc(character_name: String, occupation: String, spawn_position: Vector2, node_name: String) -> Node2D:
@@ -204,12 +212,6 @@ func _spawn_unique_npc(character_name: String, occupation: String, spawn_positio
 	if not npcs.has(npc):
 		npcs.append(npc)
 	return npc
-
-	# A continuous outer boundary keeps the player inside the explorable city.
-	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(12, 900), Vector2(24, 1800))
-	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 900), Vector2(24, 1800))
 
 
 func _add_topdown_building(pos: Vector2, size: Vector2, trim: Color) -> void:
