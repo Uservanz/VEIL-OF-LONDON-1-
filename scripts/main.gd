@@ -141,6 +141,7 @@ var save_timer := 0.0
 const SAVE_INTERVAL_SECONDS := 20.0
 const SAVE_VERSION := 2
 const SAVE_PATH := "user://veil_of_london_save.cfg"
+const SAVE_BACKUP_PATH := "user://veil_of_london_save.backup.cfg"
 var notice_time := 6.0
 
 # A complete in-game day lasts 20 real minutes:
@@ -213,14 +214,23 @@ func _notification(what: int) -> void:
 
 func _load_game() -> void:
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
-		return
+	var load_error := config.load(SAVE_PATH)
+	var saved_version := int(config.get_value("meta", "version", 1)) if load_error == OK else 0
+	var primary_is_usable := load_error == OK and saved_version >= 1 and saved_version <= SAVE_VERSION
+
+	if not primary_is_usable:
+		var backup_config := ConfigFile.new()
+		var backup_error := backup_config.load(SAVE_BACKUP_PATH)
+		var backup_version := int(backup_config.get_value("meta", "version", 1)) if backup_error == OK else 0
+		if backup_error != OK or backup_version < 1 or backup_version > SAVE_VERSION:
+			if load_error == OK:
+				push_warning("Unsupported VEIL OF LONDON save version: " + str(saved_version))
+			return
+		config = backup_config
+		saved_version = backup_version
+		push_warning("Primary save unavailable. Restored the last valid backup.")
 
 	# Saves created before versioning remain compatible as version 1.
-	var saved_version := int(config.get_value("meta", "version", 1))
-	if saved_version < 1 or saved_version > SAVE_VERSION:
-		push_warning("Unsupported VEIL OF LONDON save version: " + str(saved_version))
-		return
 
 	world_time = maxf(0.0, float(config.get_value("world", "time", 0.0)))
 	var saved_position: Variant = config.get_value("player", "position", CITY_RETURN_POSITION)
@@ -343,6 +353,18 @@ func _save_game() -> void:
 	config.set_value("session", "escape_progress", escape_progress)
 	config.set_value("session", "is_inside_interior", is_inside_interior)
 	config.set_value("session", "saved_exterior_position", saved_exterior_position)
+	# Preserve the previous save only when it can be parsed and its schema is supported.
+	var previous_config := ConfigFile.new()
+	if previous_config.load(SAVE_PATH) == OK:
+		var previous_version := int(previous_config.get_value("meta", "version", 1))
+		if previous_version >= 1 and previous_version <= SAVE_VERSION:
+			var backup_error := DirAccess.copy_absolute(
+				ProjectSettings.globalize_path(SAVE_PATH),
+				ProjectSettings.globalize_path(SAVE_BACKUP_PATH)
+			)
+			if backup_error != OK:
+				push_warning("Could not create VEIL OF LONDON save backup: " + str(backup_error))
+
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save VEIL OF LONDON progress: " + str(error))
