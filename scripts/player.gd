@@ -25,6 +25,8 @@ var power_flash := 0.0
 var action_cooldown := 0.0
 var action_state := ""
 var action_timer := 0.0
+var transform_effect_timer := 0.0
+var hit_reaction_timer := 0.0
 
 var reputation_score := 0
 
@@ -108,6 +110,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	animation_time += delta
+	transform_effect_timer = maxf(0.0, transform_effect_timer - delta)
+	hit_reaction_timer = maxf(0.0, hit_reaction_timer - delta)
 
 	var moving := velocity.length() > 10.0
 	var target_blend := 1.0 if moving else 0.0
@@ -158,6 +162,36 @@ func _process(delta: float) -> void:
 					character_sprite.play("walk")
 				character_sprite.speed_scale = lerpf(0.9, 1.35, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
 
+		_apply_character_visual_effects()
+
+
+func _apply_character_visual_effects() -> void:
+	if character_sprite == null:
+		return
+
+	var tint := Color.WHITE
+	if power_flash > 0.0:
+		var power_strength := clampf(power_flash / 0.35, 0.0, 1.0)
+		var power_color := Color(0.60, 0.72, 1.0) if form == "THE ABYSS" else Color(1.0, 0.88, 0.62)
+		tint = tint.lerp(power_color, power_strength * 0.55)
+
+	if transform_effect_timer > 0.0:
+		var progress := 1.0 - (transform_effect_timer / 0.62)
+		var pulse := sin(progress * PI)
+		var form_color := Color(0.52, 0.66, 0.96) if form == "THE ABYSS" else Color(1.0, 0.84, 0.54)
+		tint = tint.lerp(form_color, pulse * 0.48)
+		var scale_pulse := pulse * 0.055
+		character_sprite.scale *= Vector2(1.0 + scale_pulse, 1.0 - scale_pulse * 0.45)
+
+	if hit_reaction_timer > 0.0:
+		var hit_progress := 1.0 - (hit_reaction_timer / 0.24)
+		var recoil := sin(hit_progress * PI) * 4.0
+		character_sprite.position -= facing_direction.normalized() * recoil
+		if int(animation_time * 22.0) % 2 == 0:
+			tint = tint.lerp(Color(1.0, 0.72, 0.72), 0.55)
+
+	character_sprite.modulate = tint
+
 
 func perform_jump() -> void:
 	if action_timer > 0.0:
@@ -179,6 +213,15 @@ func play_talk() -> void:
 	action_timer = 0.75
 
 
+func play_transform() -> void:
+	transform_effect_timer = 0.62
+	power_flash = maxf(power_flash, 0.35)
+
+
+func perform_hit_reaction() -> void:
+	hit_reaction_timer = 0.24
+
+
 func toggle_form() -> void:
 	if form == "CITIZEN":
 		form = "THE ABYSS"
@@ -187,6 +230,7 @@ func toggle_form() -> void:
 	else:
 		form = "CITIZEN"
 
+	play_transform()
 	form_changed.emit(form)
 	queue_redraw()
 
