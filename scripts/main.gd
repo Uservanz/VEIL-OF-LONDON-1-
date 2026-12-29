@@ -64,12 +64,21 @@ class VirtualJoystick extends Control:
 
 
 class WorldMapPanel extends Control:
+	signal close_requested
 	var player_world_position := Vector2.ZERO
 	var district_data: Array = []
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch and event.pressed:
+			close_requested.emit()
+			accept_event()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			close_requested.emit()
+			accept_event()
 
 	func set_player_position(world_position: Vector2) -> void:
 		player_world_position = world_position
@@ -1118,6 +1127,7 @@ func _build_hud() -> void:
 	world_map.district_data = WorldLayout.DISTRICTS
 	world_map.visible = false
 	root.add_child(world_map)
+	world_map.close_requested.connect(_toggle_world_map)
 	map_button.pressed.connect(_toggle_world_map)
 
 	var power := _make_button(root, "POWER", Vector2(826, 426), Vector2(112, 66))
