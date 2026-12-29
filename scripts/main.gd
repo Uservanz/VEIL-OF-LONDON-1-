@@ -62,6 +62,53 @@ class VirtualJoystick extends Control:
 		draw_arc(knob, 29.0, 0.0, TAU, 32, Color("#F0D7AC"), 3.0, false)
 		draw_circle(knob, 20.0, Color("#39333A"))
 
+
+class WorldMapPanel extends Control:
+	var player_world_position := Vector2.ZERO
+	var district_data: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func set_player_position(world_position: Vector2) -> void:
+		player_world_position = world_position
+		queue_redraw()
+
+	func _draw() -> void:
+		var viewport_size := size
+		if viewport_size.x < 100.0 or viewport_size.y < 100.0:
+			return
+		draw_rect(Rect2(Vector2.ZERO, viewport_size), Color(0.015, 0.02, 0.035, 0.88))
+		var panel_size := Vector2(minf(viewport_size.x - 28.0, 760.0), minf(viewport_size.y - 36.0, 520.0))
+		var panel_rect := Rect2((viewport_size - panel_size) * 0.5, panel_size)
+		draw_rect(panel_rect, Color("#111722"))
+		draw_rect(panel_rect, Color("#A58A63"), false, 2.0)
+		var font := ThemeDB.fallback_font
+		var title_position := panel_rect.position + Vector2(22, 34)
+		draw_string(font, title_position, "LONDON 1888  /  CITY MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#E6C99A"))
+		draw_string(font, title_position + Vector2(0, 25), "DISTRICTS • CURRENT POSITION", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#AEB9C8"))
+		var map_rect := Rect2(panel_rect.position + Vector2(22, 76), panel_rect.size - Vector2(44, 112))
+		var scale_x := map_rect.size.x / 12000.0
+		var scale_y := map_rect.size.y / 2600.0
+		for district in district_data:
+			var bounds: Rect2 = district["bounds"]
+			var district_rect := Rect2(
+				map_rect.position + Vector2(bounds.position.x * scale_x, bounds.position.y * scale_y),
+				Vector2(bounds.size.x * scale_x, bounds.size.y * scale_y)
+			)
+			draw_rect(district_rect, Color("#303744"))
+			draw_rect(district_rect, Color("#8D7657"), false, 1.0)
+			var district_name := str(district["name"])
+			var label_size := font.get_string_size(district_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
+			if district_rect.size.x > label_size.x + 8.0 and district_rect.size.y > 15.0:
+				draw_string(font, district_rect.position + Vector2(4, minf(16.0, district_rect.size.y - 3.0)), district_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color("#D6D0C4"))
+		var marker := map_rect.position + Vector2(player_world_position.x * scale_x, player_world_position.y * scale_y)
+		draw_circle(marker, 7.0, Color("#F4C879"))
+		draw_arc(marker, 11.0, 0.0, TAU, 32, Color("#FFF1D5"), 2.0)
+		draw_string(font, panel_rect.position + Vector2(22, panel_rect.size.y - 24), "GOLD MARKER  •  YOUR LOCATION     |     MAP IS FOR ORIENTATION", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#C7B99E"))
+
+
 func _update_day_night() -> void:
 	var cycle_elapsed := fposmod(world_time + DAY_START_OFFSET_SECONDS, DAY_CYCLE_SECONDS)
 	var clock_minutes: float
@@ -195,6 +242,8 @@ var reputation_label: Label
 var day_label: Label
 var world_event_label: Label
 var district_label: Label
+var world_map: WorldMapPanel
+var map_button: Button
 var current_district_name := ""
 var wanted_label: Label
 var arrest_label: Label
@@ -1063,6 +1112,14 @@ func _build_hud() -> void:
 	joystick.offset_bottom = -30.0
 	root.add_child(joystick)
 
+	map_button = _make_button(root, "MAP", Vector2(466, 426), Vector2(108, 66))
+	world_map = WorldMapPanel.new()
+	world_map.name = "WorldMapOverlay"
+	world_map.district_data = WorldLayout.DISTRICTS
+	world_map.visible = false
+	root.add_child(world_map)
+	map_button.pressed.connect(_toggle_world_map)
+
 	var power := _make_button(root, "POWER", Vector2(826, 426), Vector2(112, 66))
 	var form := _make_button(root, "FORM", Vector2(826, 352), Vector2(112, 58))
 	var talk := _make_button(root, "TALK", Vector2(706, 426), Vector2(108, 66))
@@ -1497,6 +1554,16 @@ func _update_city_activity() -> void:
 			npc.call("set_city_activity", rain_activity, world_event_state)
 
 
+func _toggle_world_map() -> void:
+	if not is_instance_valid(world_map):
+		return
+	world_map.visible = not world_map.visible
+	if world_map.visible and is_instance_valid(player):
+		world_map.set_player_position(player.global_position)
+	map_button.text = "CLOSE" if world_map.visible else "MAP"
+
+
+
 func _update_district_location() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(district_label):
 		return
@@ -1588,6 +1655,8 @@ func _process(delta: float) -> void:
 
 	_update_world_event()
 	_update_district_location()
+	if is_instance_valid(world_map) and world_map.visible and is_instance_valid(player):
+		world_map.set_player_position(player.global_position)
 	_update_weather()
 	for npc in npcs:
 		if is_instance_valid(npc):
