@@ -10,6 +10,7 @@ class VirtualJoystick extends Control:
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(184, 184)
+		size = Vector2(184, 184)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		queue_redraw()
 
@@ -750,6 +751,7 @@ func _build_hud() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(18, 16)
 	panel.custom_minimum_size = Vector2(286, 150)
+	panel.size = Vector2(286, 150)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.035, 0.045, 0.065, 0.9)
 	panel_style.border_color = Color("#8D7657")
@@ -796,6 +798,7 @@ func _build_hud() -> void:
 	var notice_panel := PanelContainer.new()
 	notice_panel.position = Vector2(320, 18)
 	notice_panel.custom_minimum_size = Vector2(320, 54)
+	notice_panel.size = Vector2(320, 54)
 	var notice_style := StyleBoxFlat.new()
 	notice_style.bg_color = Color(0.035, 0.045, 0.065, 0.86)
 	notice_style.border_color = Color("#655640")
