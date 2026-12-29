@@ -290,7 +290,7 @@ func _load_game() -> void:
 				saved_city_position = CITY_RETURN_POSITION
 		else:
 			saved_city_position = CITY_RETURN_POSITION
-		arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE)
+		arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE * 8.0)
 		escape_progress = clampi(int(config.get_value("session", "escape_progress", 0)), 0, 3)
 		player.global_position = JAIL_CELL_POSITION
 		player.velocity = Vector2.ZERO
