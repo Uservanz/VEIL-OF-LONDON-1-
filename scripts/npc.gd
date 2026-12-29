@@ -374,7 +374,15 @@ func _process(delta: float) -> void:
         if report_timer <= 0.0:
             report_crime()
 
-    if guard_alerted:
+    # Named story characters remain at their authored anchors unless a dedicated
+    # story sequence explicitly moves them. Citizen/guard reactions must not drift them.
+    if special_dialogues.has(npc_name):
+        guard_alerted = false
+        guard_target = null
+        guard_alert_time = 0.0
+        escape_time = 0.0
+        routine = "RESTING"
+    elif guard_alerted:
         update_guard(delta)
 
     elif escape_time > 0.0:
