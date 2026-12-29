@@ -54,6 +54,14 @@ class VirtualJoystick extends Control:
 		direction_changed.emit(direction)
 		queue_redraw()
 
+	func _draw() -> void:
+		draw_circle(center, radius + 8.0, Color(0.025, 0.035, 0.055, 0.78))
+		draw_arc(center, radius + 7.0, 0.0, TAU, 48, Color("#8D7657"), 3.0, false)
+		draw_circle(center, radius - 5.0, Color(0.11, 0.13, 0.18, 0.72))
+		draw_circle(knob, 29.0, Color("#C8AE83"))
+		draw_arc(knob, 29.0, 0.0, TAU, 32, Color("#F0D7AC"), 3.0, false)
+		draw_circle(knob, 20.0, Color("#39333A"))
+
 func _update_day_night() -> void:
 	var cycle_elapsed := fposmod(world_time + DAY_START_OFFSET_SECONDS, DAY_CYCLE_SECONDS)
 	var clock_minutes: float
@@ -104,15 +112,6 @@ func _update_day_night() -> void:
 		"font_color",
 		Color("#E9C27C").lerp(Color("#AFC3E0"), night_strength)
 	)
-
-
-	func _draw() -> void:
-		draw_circle(center, radius + 8.0, Color(0.025, 0.035, 0.055, 0.78))
-		draw_arc(center, radius + 7.0, 0.0, TAU, 48, Color("#8D7657"), 3.0, false)
-		draw_circle(center, radius - 5.0, Color(0.11, 0.13, 0.18, 0.72))
-		draw_circle(knob, 29.0, Color("#C8AE83"))
-		draw_arc(knob, 29.0, 0.0, TAU, 32, Color("#F0D7AC"), 3.0, false)
-		draw_circle(knob, 20.0, Color("#39333A"))
 
 
 const WorldLayout = preload("res://scripts/world_layout.gd")
