@@ -75,6 +75,36 @@ var special_dialogues := {
         "The body is only the beginning of a much older mystery.",
         "I have studied the strange things that stir beneath London.",
         "Some doors were sealed for reasons that no living person remembers."
+    ],
+    "The Crimson Oath": [
+        "Blood remembers the promises that families try to bury.",
+        "The Crimson Core is older than the oldest London house.",
+        "A bloodline can be a blessing, or a chain."
+    ],
+    "The Fallen Noble": [
+        "A crown is only a relic until someone dares to claim it.",
+        "The Cursed Crown has outlived every family that wore it.",
+        "The old aristocracy did not surrender its secrets."
+    ],
+    "The White Reaper": [
+        "Every soul leaves an echo in the streets of this city.",
+        "The Hollow Soul is not empty; it is waiting.",
+        "Listen closely when the fog falls silent."
+    ],
+    "The Masked": [
+        "A face is a story. Mine was taken by the void.",
+        "The Void Fragment opens doors that should not exist.",
+        "You cannot recognise what has no fixed shape."
+    ],
+    "The Mechanist": [
+        "Flesh is imperfect. London can be rebuilt.",
+        "The Artificial Core powers more than a machine.",
+        "Every gear has a purpose, even when its maker is forgotten."
+    ],
+    "The Fallen Angel": [
+        "The heavens cast down what they could not control.",
+        "The Fallen Halo still carries a trace of its first light.",
+        "Do not mistake a broken wing for a harmless one."
     ]
 }
 
@@ -129,6 +159,8 @@ func set_personality() -> void:
         "The Red Veil":
             personality = "SUSPICIOUS"
         "The Pale Surgeon":
+            personality = "SUSPICIOUS"
+        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist", "The Fallen Angel":
             personality = "SUSPICIOUS"
         _:
             var personalities := [
@@ -424,6 +456,18 @@ func _refresh_character_frames() -> void:
             special_row = 3
         "The Pale Surgeon":
             special_row = 4
+        "The Crimson Oath":
+            special_row = 5
+        "The Fallen Noble":
+            special_row = 6
+        "The White Reaper":
+            special_row = 7
+        "The Masked":
+            special_row = 8
+        "The Mechanist":
+            special_row = 9
+        "The Fallen Angel":
+            special_row = 10
 
     var atlas: Texture2D
     var row := 0
@@ -495,3 +539,15 @@ func _emit_special_role() -> void:
                 "UNDERCITY_HINT",
                 "The Pale Surgeon has shared a clue about the sealed places below the city."
             )
+        "The Crimson Oath":
+            special_interaction.emit("BLOODLINE_ORIGIN", "The Crimson Oath has revealed a trace of the Crimson Core.")
+        "The Fallen Noble":
+            special_interaction.emit("RELIC_ORIGIN", "The Fallen Noble has revealed a clue about the Cursed Crown.")
+        "The White Reaper":
+            special_interaction.emit("SOUL_ORIGIN", "The White Reaper has revealed a clue about the Hollow Soul.")
+        "The Masked":
+            special_interaction.emit("VOID_ORIGIN", "The Masked has revealed a clue about the Void Fragment.")
+        "The Mechanist":
+            special_interaction.emit("TECHNOLOGY_ORIGIN", "The Mechanist has revealed a clue about the Artificial Core.")
+        "The Fallen Angel":
+            special_interaction.emit("CELESTIAL_ORIGIN", "The Fallen Angel has revealed a clue about the Fallen Halo.")
