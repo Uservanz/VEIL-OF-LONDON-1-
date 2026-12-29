@@ -178,18 +178,32 @@ func _build_world() -> void:
 		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
 		Vector2(6100, 500), Vector2(6650, 600)
 	]
+	# Story characters use authored, fixed positions. They are never randomly spawned.
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
-		var npc := Node2D.new()
-		npc.name = "NPC_" + str(i + 1)
-		npc.position = npc_positions[i]
-		npc.set_script(NPCScript)
-		add_child(npc)
-		npc.set("npc_name", npc_names[i])
-		npc.call("set_occupation", npc_jobs[i])
-		npc.connect("dialogue_requested", _on_npc_dialogue)
-		npc.connect("crime_reported", _on_citizen_crime_reported)
-		npc.connect("special_interaction", _on_special_interaction)
+		_spawn_unique_npc(npc_names[i], npc_jobs[i], npc_positions[i], "NPC_" + str(i + 1))
+
+
+func _spawn_unique_npc(character_name: String, occupation: String, spawn_position: Vector2, node_name: String) -> Node2D:
+	# Protect named characters from duplicate instances if a district or room is rebuilt.
+	for existing in get_tree().get_nodes_in_group("unique_story_character"):
+		if is_instance_valid(existing) and str(existing.get_meta("unique_character_id", "")) == character_name:
+			return existing as Node2D
+
+	var npc := Node2D.new()
+	npc.name = node_name
+	npc.position = spawn_position
+	npc.set_script(NPCScript)
+	npc.set_meta("unique_character_id", character_name)
+	npc.add_to_group("unique_story_character")
+	add_child(npc)
+	npc.set("npc_name", character_name)
+	npc.call("set_occupation", occupation)
+	npc.connect("dialogue_requested", _on_npc_dialogue)
+	npc.connect("crime_reported", _on_citizen_crime_reported)
+	npc.connect("special_interaction", _on_special_interaction)
+	if not npcs.has(npc):
 		npcs.append(npc)
+	return npc
 
 	# A continuous outer boundary keeps the player inside the explorable city.
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
@@ -520,18 +534,8 @@ func _build_interior() -> void:
 	room_label.add_theme_font_size_override("font_size", 16)
 	add_child(room_label)
 
-	# A resident inside the house, available for dialogue.
-	var house_merchant := Node2D.new()
-	house_merchant.name = "House_Merchant"
-	house_merchant.position = Vector2(6880, FLOOR_Y)
-	house_merchant.set_script(NPCScript)
-	add_child(house_merchant)
-	house_merchant.set("npc_name", "Alistair Crowe")
-	house_merchant.call("set_occupation", "MERCHANT")
-	house_merchant.connect("dialogue_requested", _on_npc_dialogue)
-	house_merchant.connect("crime_reported", _on_citizen_crime_reported)
-	house_merchant.connect("special_interaction", _on_special_interaction)
-	npcs.append(house_merchant)
+	# This named resident also has exactly one persistent instance.
+	_spawn_unique_npc("Alistair Crowe", "MERCHANT", Vector2(6880, FLOOR_Y), "House_Merchant")
 	building_interior = false
 
 
