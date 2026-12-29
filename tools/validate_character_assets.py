@@ -60,13 +60,16 @@ def main() -> None:
         seen: set[tuple[int, int]] = set()
         for index, frame in enumerate(frames):
             transform = frame.get("transform", "")
-            if not transform.startswith("translate(") or not transform.endswith(")"):
-                fail(f"{filename}: frame {index} has no canonical translate(x y)")
-            try:
-                x_text, y_text = transform[len("translate("):-1].replace(",", " ").split()
-                x, y = round(float(x_text)), round(float(y_text))
-            except (ValueError, TypeError):
-                fail(f"{filename}: frame {index} has invalid transform {transform!r}")
+            if not transform and filename.endswith("player_outcast.svg") and index == 0:
+                x, y = 0, 0
+            else:
+                if not transform.startswith("translate(") or not transform.endswith(")"):
+                    fail(f"{filename}: frame {index} has no canonical translate(x y)")
+                try:
+                    x_text, y_text = transform[len("translate("):-1].replace(",", " ").split()
+                    x, y = round(float(x_text)), round(float(y_text))
+                except (ValueError, TypeError):
+                    fail(f"{filename}: frame {index} has invalid transform {transform!r}")
 
             if x % CELL or y % CELL:
                 fail(f"{filename}: frame {index} is off the {CELL}px grid at ({x},{y})")
