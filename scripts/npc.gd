@@ -185,12 +185,14 @@ func react_to_action(action: String) -> void:
             if occupation != "GUARD" and not has_reported_crime:
                 report_timer = report_delay
 
-            escape_direction = (global_position - home_position).normalized()
+            # Story characters remain at their authored locations until a scripted story event moves them.
+            if not special_dialogues.has(npc_name):
+                escape_direction = (global_position - home_position).normalized()
 
-            if escape_direction == Vector2.ZERO:
-                escape_direction = Vector2.RIGHT
+                if escape_direction == Vector2.ZERO:
+                    escape_direction = Vector2.RIGHT
 
-            escape_time = 3.0
+                escape_time = 3.0
 
         "TALK":
             talk_count += 1
