@@ -61,3 +61,15 @@ The complete stable registry is `WorldLayout.STORY_NPCS` in `scripts/world_layou
 - [ ] Every important NPC has exactly one stable ID and one authored coordinate.
 - [ ] Character atlas cells remain 96×96 and nearest-neighbor filtered.
 - [ ] A successful Android export is followed by visual and movement testing on a real phone.
+
+
+## Day and night cycle
+
+- One complete in-game cycle lasts 20 real-time minutes.
+- Daylight runs from 06:00 to 18:00 and lasts 12 minutes.
+- Night runs from 18:00 to 06:00 and lasts 8 minutes.
+- The game begins at 08:00.
+- Dusk and dawn lighting transitions are blended over 60 seconds.
+- The HUD displays the current period and in-game clock.
+- World lighting gradually cools at night; street-lamp glow becomes stronger.
+- The cycle is driven by gameplay time, not the device's real-world clock.
