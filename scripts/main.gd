@@ -252,7 +252,7 @@ var day_label: Label
 var world_event_label: Label
 var district_label: Label
 var world_map: WorldMapPanel
-	var map_button: Button
+var map_button: Button
 var jump_button: Button
 var current_district_name := ""
 var wanted_label: Label
@@ -981,7 +981,7 @@ func _add_guard_label() -> void:
 	jail_guard.add_child(label)
 
 
-func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
+func _add_rect(pos: Vector2, size: Vector2, color: Color, z_layer: int = 0) -> void:
 	if building_interior:
 		pos.x += 4000.0
 	var polygon := Polygon2D.new()
@@ -993,6 +993,7 @@ func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 	])
 	polygon.position = pos
 	polygon.color = color
+	polygon.z_index = z_layer
 	# Roads and the ground are always beneath characters, regardless of Y-sort position.
 	if size.x >= 1000.0 or size.y >= 1000.0:
 		polygon.z_index = -10
