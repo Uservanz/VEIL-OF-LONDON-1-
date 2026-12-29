@@ -70,7 +70,13 @@ var npc_names := [
 	"Isabel Moore",
 	"Henry Doyle",
 	"Clara Whitlock",
-	"Jonas Reed"
+	"Jonas Reed",
+	"The Crimson Oath",
+	"The Fallen Noble",
+	"The White Reaper",
+	"The Masked",
+	"The Mechanist",
+	"The Fallen Angel"
 ]
 
 var npc_jobs := [
@@ -87,7 +93,13 @@ var npc_jobs := [
 	"NOBLE",
 	"GUARD",
 	"DOCTOR",
-	"WORKER"
+	"WORKER",
+	"VILLAIN",
+	"VILLAIN",
+	"VILLAIN",
+	"VILLAIN",
+	"VILLAIN",
+	"VILLAIN"
 ]
 
 
@@ -181,7 +193,14 @@ func _build_world() -> void:
 		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
 		Vector2(5700, 600), Vector2(4200, 600), Vector2(1980, 600), Vector2(3900, 620),
 		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
-		Vector2(6100, 500), Vector2(6650, 600)
+		Vector2(6100, 500), Vector2(6650, 600),
+		# Six main villains: one authored location each, distributed by origin.
+		Vector2(700, 650),   # The Crimson Oath — Old Market / Bloodline
+		Vector2(5900, 650),  # The Fallen Noble — North Gate / Cursed Crown
+		Vector2(4600, 650),  # The White Reaper — Blackwell / Hollow Soul
+		Vector2(2450, 650),  # The Masked — East Docks / Void Fragment
+		Vector2(3150, 650),  # The Mechanist — East Docks / Artificial Core
+		Vector2(7000, 680)   # The Fallen Angel — North Gate / Fallen Halo
 	]
 	# Each named character has one fixed instance. Alistair is created in his home below.
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
