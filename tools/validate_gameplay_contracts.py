@@ -69,6 +69,8 @@ for marker, description in [
     ("const SAVE_INTERVAL_SECONDS := 20.0", "autosave interval"),
     ('config.set_value("progress", "npc_memory", npc_memory)', "NPC relationship persistence"),
     ('config.get_value("progress", "npc_memory", {})', "NPC relationship restore"),
+    ('"report_timer": maxf(0.0, float(npc.get("report_timer")))', "pending NPC crime report persistence"),
+    ('npc.set("report_timer", clampf(float(memory.get("report_timer", 0.0)), 0.0, report_delay))', "pending NPC crime report restore"),
     ("func _update_day_night() -> void:", "day/night system"),
     ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
     ('"unique_story_character"', "unique story-character registry"),
