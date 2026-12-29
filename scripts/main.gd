@@ -313,6 +313,12 @@ func _add_pixel_world_details() -> void:
 		var x := 90.0 + float(i) * 143.0
 		var y := 590.0 if i % 2 == 0 else 900.0
 		_add_pixel_paving(x, y)
+	for i in range(68):
+		var road_x := 55.0 + float(i) * 112.0
+		_add_rect(Vector2(road_x, 462), Vector2(30, 3), Color("#5A5352"))
+	for puddle_pos in [Vector2(560, 560), Vector2(1560, 570), Vector2(2860, 560), Vector2(4380, 570), Vector2(6200, 560), Vector2(7100, 570)]:
+		_add_rect(puddle_pos, Vector2(26, 5), Color("#293C49"))
+		_add_rect(puddle_pos + Vector2(5, 2), Vector2(13, 2), Color("#526A70"))
 	for lamp in lamp_positions:
 		_add_pixel_lamp(lamp)
 
@@ -360,6 +366,8 @@ func _add_pixel_paving(x: float, y: float) -> void:
 
 
 func _add_pixel_lamp(pos: Vector2) -> void:
+	_add_rect(pos + Vector2(-22, -56), Vector2(44, 27), Color(0.88, 0.56, 0.22, 0.07))
+	_add_rect(pos + Vector2(-14, -50), Vector2(28, 18), Color(0.96, 0.68, 0.31, 0.11))
 	_add_rect(pos + Vector2(-2, -35), Vector2(4, 36), Color("#574635"))
 	_add_rect(pos + Vector2(-8, -44), Vector2(16, 10), Color("#25232B"))
 	_add_rect(pos + Vector2(-5, -41), Vector2(10, 5), Color("#E9B65E"))
