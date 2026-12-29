@@ -291,7 +291,7 @@ func _create_character_frames() -> SpriteFrames:
 	for frame_index in [1, 2, 3, 4, 5, 4, 3, 2]:
 		frames.add_frame("run", _atlas_frame(atlas, frame_index, 0))
 
-	# Use distinct authored atlas poses for actions instead of a permanently frozen idle frame.
+	# Temporary action clips reuse locomotion poses until dedicated action artwork is authored.
 	frames.add_animation("jump")
 	frames.set_animation_loop("jump", false)
 	frames.set_animation_speed("jump", 8.0)
