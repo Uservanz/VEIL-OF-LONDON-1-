@@ -125,7 +125,6 @@ var jail_guard: Node2D
 
 func _ready() -> void:
 	y_sort_enabled = true
-	randomize()
 	# Build the HUD first so a later world-startup error cannot leave a blank screen.
 	_build_hud()
 	_build_background()
@@ -454,52 +453,6 @@ func _add_district_marker(x: float, district_name: String) -> void:
 	label.add_theme_font_size_override("font_size", 13)
 	label.add_theme_color_override("font_color", Color("#D7B889"))
 	add_child(label)
-
-
-func _build_building(x: float) -> void:
-	var height := randf_range(145.0, 225.0)
-	var width := 180.0
-	var top := FLOOR_Y - height
-
-	_add_rect(Vector2(x, top), Vector2(width, height), Color("#171A25"))
-
-	var roof := Polygon2D.new()
-	roof.polygon = PackedVector2Array([
-		Vector2(-10, 0),
-		Vector2(30, -22),
-		Vector2(80, -22),
-		Vector2(110, -38),
-		Vector2(145, -22),
-		Vector2(190, 0)
-	])
-	roof.position = Vector2(x, top)
-	roof.color = Color("#10121B")
-	add_child(roof)
-
-	_add_rect(Vector2(x + 5, top + 8), Vector2(width - 10, 4), Color("#393442"))
-
-	for wx in range(20, 160, 42):
-		for wy in range(25, int(height) - 25, 48):
-			var window_color := Color("#C18A43", 0.75)
-
-			if randf() > 0.65:
-				window_color = Color("#080C16")
-
-			_add_rect(Vector2(x + wx, top + wy), Vector2(13, 20), window_color)
-			_add_rect(Vector2(x + wx + 5, top + wy), Vector2(2, 20), Color("#27232B"))
-			_add_rect(Vector2(x + wx, top + wy + 9), Vector2(13, 2), Color("#27232B"))
-
-	_add_rect(Vector2(x + 75, FLOOR_Y - 42), Vector2(25, 42), Color("#090B12"))
-	_add_rect(Vector2(x + 77, FLOOR_Y - 40), Vector2(21, 38), Color("#30242B"))
-
-	var lamp_x := x + 205.0
-	var lamp_pos := Vector2(lamp_x, FLOOR_Y - 29.0)
-	lamp_positions.append(lamp_pos)
-
-	_add_rect(Vector2(lamp_x - 2, FLOOR_Y - 59), Vector2(4, 30), Color("#51483C"))
-	_add_rect(Vector2(lamp_x - 9, FLOOR_Y - 69), Vector2(18, 12), Color("#26232A"))
-	_add_rect(Vector2(lamp_x - 6, FLOOR_Y - 66), Vector2(12, 7), Color("#E8AD55"))
-	_add_rect(Vector2(lamp_x - 11, FLOOR_Y - 71), Vector2(22, 3), Color("#62513B"))
 
 
 func _build_jail() -> void:
