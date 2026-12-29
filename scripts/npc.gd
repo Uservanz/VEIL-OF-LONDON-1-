@@ -166,19 +166,9 @@ func _ready() -> void:
 func set_personality() -> void:
     # Named story characters keep a consistent personality across sessions.
     match npc_name:
-        "Alistair Crowe":
-            personality = "SUSPICIOUS"
-        "Lady Eleanor":
-            personality = "SUSPICIOUS"
-        "The Hollow King":
-            personality = "SUSPICIOUS"
-        "The Red Veil":
-            personality = "SUSPICIOUS"
-        "The Pale Surgeon":
-            personality = "SUSPICIOUS"
-        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist", "The Fallen Angel",
-        "Arthur Whitmore", "Edmund Graves", "Lady Eleanor", "The Hollow King", "The Red Veil",
-        "The Pale Surgeon", "Isabel Moore", "Henry Doyle":
+        "Alistair Crowe", "Lady Eleanor", "The Hollow King", "The Red Veil", "The Pale Surgeon",
+        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist",
+        "The Fallen Angel", "Arthur Whitmore", "Edmund Graves", "Isabel Moore", "Henry Doyle":
             personality = "SUSPICIOUS"
         "William Ashford", "Martha Bell", "Clara Whitlock":
             personality = "FRIENDLY"
