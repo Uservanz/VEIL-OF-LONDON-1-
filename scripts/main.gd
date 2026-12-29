@@ -194,6 +194,8 @@ var status_label: Label
 var reputation_label: Label
 var day_label: Label
 var world_event_label: Label
+var district_label: Label
+var current_district_name := ""
 var wanted_label: Label
 var arrest_label: Label
 
@@ -1020,6 +1022,11 @@ func _build_hud() -> void:
 	world_event_label.add_theme_color_override("font_color", Color("#D7B98B"))
 	world_event_label.add_theme_font_size_override("font_size", 10)
 	col.add_child(world_event_label)
+	district_label = Label.new()
+	district_label.text = "DISTRICT • OLD MARKET"
+	district_label.add_theme_color_override("font_color", Color("#B8C5D8"))
+	district_label.add_theme_font_size_override("font_size", 10)
+	col.add_child(district_label)
 
 	var notice_panel := PanelContainer.new()
 	notice_panel.position = Vector2(320, 18)
@@ -1490,6 +1497,27 @@ func _update_city_activity() -> void:
 			npc.call("set_city_activity", rain_activity, world_event_state)
 
 
+func _update_district_location() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(district_label):
+		return
+
+	var next_district := "OUTSKIRTS"
+	for district in WorldLayout.DISTRICTS:
+		var bounds: Rect2 = district["bounds"]
+		if bounds.has_point(player.global_position):
+			next_district = str(district["name"])
+			break
+
+	if next_district == current_district_name:
+		return
+
+	var previous_district := current_district_name
+	current_district_name = next_district
+	district_label.text = "DISTRICT • " + current_district_name
+	if not previous_district.is_empty():
+		_show_notice("You have entered " + current_district_name + ".")
+
+
 func _update_world_event() -> void:
 	var event_elapsed := fposmod(world_time, WORLD_EVENT_CYCLE_SECONDS)
 	var event_index := int(floor(event_elapsed / WORLD_EVENT_PHASE_SECONDS))
@@ -1559,6 +1587,7 @@ func _process(delta: float) -> void:
 		hud_label.text = "Explore freely • HELP citizens • TALK to meet people"
 
 	_update_world_event()
+	_update_district_location()
 	_update_weather()
 	for npc in npcs:
 		if is_instance_valid(npc):
