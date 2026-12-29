@@ -231,6 +231,7 @@ func _build_world() -> void:
 	]
 	for building in buildings:
 		_add_topdown_building(building[0], building[1], building[2])
+	_add_pixel_world_details()
 
 	# District titles are placed above the boulevard.
 	_add_topdown_district(Vector2(180, 320), "OLD MARKET")
@@ -299,6 +300,73 @@ func _spawn_unique_npc(character_name: String, occupation: String, spawn_positio
 	return npc
 
 
+func _add_pixel_world_details() -> void:
+	# Deterministic pixel-art foliage, paving and lantern details across districts.
+	for tree_pos in [
+		Vector2(110, 700), Vector2(430, 720), Vector2(930, 720), Vector2(1320, 680),
+		Vector2(1780, 720), Vector2(2330, 720), Vector2(3000, 690), Vector2(3520, 720),
+		Vector2(4050, 720), Vector2(5200, 700), Vector2(5600, 720), Vector2(6750, 720),
+		Vector2(7350, 690), Vector2(760, 250), Vector2(3480, 250), Vector2(6500, 250)
+	]:
+		_add_pixel_tree(tree_pos)
+	for i in range(52):
+		var x := 90.0 + float(i) * 143.0
+		var y := 590.0 if i % 2 == 0 else 900.0
+		_add_pixel_paving(x, y)
+	for lamp in lamp_positions:
+		_add_pixel_lamp(lamp)
+
+
+func _add_pixel_tree(pos: Vector2) -> void:
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([
+		Vector2(-28, 16), Vector2(-16, 6), Vector2(18, 6),
+		Vector2(29, 17), Vector2(20, 25), Vector2(-20, 25)
+	])
+	shadow.position = pos
+	shadow.color = Color("#0B1114")
+	add_child(shadow)
+	var trunk := Polygon2D.new()
+	trunk.polygon = PackedVector2Array([
+		Vector2(-5, -4), Vector2(5, -4), Vector2(6, 22), Vector2(-6, 22)
+	])
+	trunk.position = pos
+	trunk.color = Color("#49372F")
+	add_child(trunk)
+	for leaf in [
+		[Vector2(-20, -20), Vector2(0, -42), Vector2(20, -20), Vector2(15, 3), Vector2(-15, 3)],
+		[Vector2(-25, -12), Vector2(-13, -31), Vector2(2, -24), Vector2(4, -4), Vector2(-18, 4)],
+		[Vector2(4, -26), Vector2(19, -34), Vector2(29, -12), Vector2(18, 5), Vector2(2, 0)]
+	]:
+		var crown := Polygon2D.new()
+		crown.polygon = PackedVector2Array(leaf)
+		crown.position = pos
+		crown.color = Color("#263D36")
+		add_child(crown)
+	var highlight := Polygon2D.new()
+	highlight.polygon = PackedVector2Array([
+		Vector2(-12, -21), Vector2(-2, -35), Vector2(8, -23),
+		Vector2(2, -9), Vector2(-12, -9)
+	])
+	highlight.position = pos
+	highlight.color = Color("#3D5A46")
+	add_child(highlight)
+
+
+func _add_pixel_paving(x: float, y: float) -> void:
+	_add_rect(Vector2(x, y), Vector2(18, 3), Color("#3A3941"))
+	_add_rect(Vector2(x + 25, y + 9), Vector2(9, 3), Color("#45424A"))
+	_add_rect(Vector2(x + 48, y - 5), Vector2(13, 3), Color("#30323B"))
+
+
+func _add_pixel_lamp(pos: Vector2) -> void:
+	_add_rect(pos + Vector2(-2, -35), Vector2(4, 36), Color("#574635"))
+	_add_rect(pos + Vector2(-8, -44), Vector2(16, 10), Color("#25232B"))
+	_add_rect(pos + Vector2(-5, -41), Vector2(10, 5), Color("#E9B65E"))
+	_add_rect(pos + Vector2(-10, -46), Vector2(20, 3), Color("#8B704C"))
+	_add_rect(pos + Vector2(-13, -35), Vector2(26, 2), Color("#574635"))
+
+
 func _add_topdown_building(pos: Vector2, size: Vector2, trim: Color) -> void:
 	var body := StaticBody2D.new()
 	body.position = pos + size * 0.5
@@ -309,11 +377,21 @@ func _add_topdown_building(pos: Vector2, size: Vector2, trim: Color) -> void:
 	body.add_child(collision)
 	add_child(body)
 	_add_rect(pos, size, Color("#0C0F18"))
-	_add_rect(pos + Vector2(8, 8), size - Vector2(16, 16), Color("#25232D"))
-	_add_rect(pos + Vector2(16, 16), size - Vector2(32, 32), Color("#171A25"))
-	_add_rect(pos + Vector2(18, 18), Vector2(size.x - 36, 5), trim)
+	_add_rect(pos + Vector2(6, 6), size - Vector2(12, 12), Color("#25232D"))
+	_add_rect(pos + Vector2(12, 12), size - Vector2(24, 24), Color("#171A25"))
+	_add_rect(pos + Vector2(17, 17), Vector2(size.x - 34, 5), trim)
+	_add_rect(pos + Vector2(17, 25), Vector2(size.x - 34, 3), Color("#34313A"))
+	for tile_x in range(28, int(size.x) - 18, 28):
+		_add_rect(pos + Vector2(tile_x, 35), Vector2(2, size.y - 70), Color("#30303A"))
+	for tile_y in range(48, int(size.y) - 34, 30):
+		_add_rect(pos + Vector2(20, tile_y), Vector2(size.x - 40, 2), Color("#30303A"))
+	_add_rect(pos + Vector2(24, 31), Vector2(22, 13), Color("#8C6A4A"))
+	_add_rect(pos + Vector2(27, 34), Vector2(16, 7), Color("#D4A45E"))
 	_add_rect(pos + Vector2(size.x * 0.5 - 18, size.y - 28), Vector2(36, 24), Color("#090B12"))
 	_add_rect(pos + Vector2(size.x * 0.5 - 13, size.y - 24), Vector2(26, 20), Color("#57413A"))
+	_add_rect(pos + Vector2(size.x * 0.5 - 3, size.y - 22), Vector2(6, 18), Color("#A57C50"))
+	_add_rect(pos + Vector2(size.x - 48, 24), Vector2(18, 16), Color("#10131C"))
+	_add_rect(pos + Vector2(size.x - 46, 26), Vector2(14, 12), trim)
 
 
 func _add_topdown_district(pos: Vector2, district_name: String) -> void:
