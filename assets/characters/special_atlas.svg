@@ -1,32 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="576" height="288" viewBox="0 0 576 288" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="480" viewBox="0 0 576 480" shape-rendering="crispEdges">
 <defs>
  <g id="crowe">
   <rect x="32" y="76" width="32" height="13" fill="#171923"/><rect x="36" y="47" width="24" height="32" fill="#252b3b"/>
   <rect x="34" y="54" width="28" height="23" fill="#252b3b"/><rect x="39" y="27" width="19" height="24" fill="#c18d70"/>
   <rect x="36" y="21" width="25" height="8" fill="#171923"/><rect x="40" y="15" width="17" height="8" fill="#171923"/>
   <rect x="43" y="35" width="3" height="3" fill="#171923"/><rect x="53" y="35" width="3" height="3" fill="#171923"/>
-  <rect x="46" y="43" width="8" height="2" fill="#62433b"/><rect x="45" y="52" width="7" height="17" fill="#d5bd91"/>
-  <rect x="46" y="52" width="5" height="8" fill="#7d3437"/><rect x="28" y="53" width="8" height="24" fill="#171923"/>
-  <rect x="60" y="53" width="8" height="24" fill="#171923"/><rect x="35" y="78" width="12" height="11" fill="#171923"/>
-  <rect x="51" y="78" width="12" height="11" fill="#171923"/>
+  <rect x="45" y="52" width="8" height="17" fill="#d5bd91"/><rect x="46" y="52" width="5" height="8" fill="#7d3437"/>
+  <rect x="28" y="53" width="8" height="24" fill="#171923"/><rect x="60" y="53" width="8" height="24" fill="#171923"/>
+  <rect x="35" y="78" width="12" height="11" fill="#171923"/><rect x="51" y="78" width="12" height="11" fill="#171923"/>
  </g>
  <g id="eleanor">
   <rect x="31" y="77" width="34" height="12" fill="#201923"/><path d="M33 49h30l10 30H23z" fill="#6e3448"/>
   <rect x="39" y="27" width="20" height="25" fill="#e0b99a"/><path d="M36 29q-3-18 14-18t15 18v26H59V30H39v25H34z" fill="#5a302c"/>
   <rect x="36" y="21" width="27" height="8" fill="#5a302c"/><rect x="42" y="36" width="3" height="3" fill="#27202a"/>
-  <rect x="54" y="36" width="3" height="3" fill="#27202a"/><rect x="47" y="45" width="6" height="2" fill="#9d5c60"/>
-  <path d="M43 51h12l-3 10h-6z" fill="#d7bd9a"/><rect x="25" y="53" width="8" height="25" fill="#6e3448"/>
-  <rect x="63" y="53" width="8" height="25" fill="#6e3448"/>
+  <rect x="54" y="36" width="3" height="3" fill="#27202a"/><path d="M43 51h12l-3 10h-6z" fill="#d7bd9a"/>
+  <rect x="25" y="53" width="8" height="25" fill="#6e3448"/><rect x="63" y="53" width="8" height="25" fill="#6e3448"/>
+  <path d="M28 56l-8 18 8 4M68 56l8 18-8 4" fill="#4a2435"/>
  </g>
- <g id="villain">
-  <rect x="31" y="77" width="34" height="12" fill="#11131d"/><path d="M35 48h26l9 31H26z" fill="#171923"/>
-  <rect x="39" y="26" width="20" height="26" fill="#b77f68"/><path d="M35 30l4-18h22l5 18-7-7H42z" fill="#090b12"/>
-  <rect x="43" y="35" width="4" height="4" fill="#b93e48"/><rect x="53" y="35" width="4" height="4" fill="#b93e48"/>
-  <path d="M44 46h12l-3 3h-7z" fill="#38232b"/><path d="M45 51h8l-4 10z" fill="#6e252e"/>
-  <rect x="27" y="53" width="9" height="25" fill="#171923"/><rect x="60" y="53" width="9" height="25" fill="#171923"/>
-  <path d="M34 27l-7-8 11 3M62 24l9-7-5 14" fill="#090b12"/>
+ <g id="hollow">
+  <rect x="29" y="77" width="38" height="12" fill="#080b13"/><path d="M35 47h26l13 34H22z" fill="#171923"/>
+  <path d="M37 28L32 8 44 18 49 4 54 18 67 8 61 31 59 53H38z" fill="#070911"/>
+  <rect x="39" y="28" width="20" height="24" fill="#77717a"/><rect x="42" y="36" width="5" height="3" fill="#e3c77c"/>
+  <rect x="52" y="36" width="5" height="3" fill="#e3c77c"/><path d="M43 47h12l-6 5z" fill="#24232d"/>
+  <path d="M35 49l-13 31h13l6-22M61 49l13 31H61l-6-22" fill="#252633"/>
+  <path d="M29 78l-8 8 18-2M67 78l8 8-18-2" fill="#0a0d16"/>
+  <rect x="34" y="82" width="12" height="8" fill="#080b13"/><rect x="52" y="82" width="12" height="8" fill="#080b13"/>
+ </g>
+ <g id="redveil">
+  <rect x="31" y="78" width="34" height="11" fill="#141019"/><path d="M34 48h28l12 32H22z" fill="#521f2b"/>
+  <path d="M38 27q0-16 12-16t12 16v29H38z" fill="#17131c"/><path d="M35 26l15-15 17 15-5 31H39z" fill="#8d2638"/>
+  <path d="M39 30h22v23H39z" fill="#1b1820"/><rect x="42" y="37" width="4" height="3" fill="#d9b7a2"/>
+  <rect x="54" y="37" width="4" height="3" fill="#d9b7a2"/><path d="M45 47h10l-5 5z" fill="#6d1c2c"/>
+  <path d="M34 50l-12 29 12 2 8-25M62 50l12 29-12 2-8-25" fill="#702637"/>
+  <path d="M35 17l-13 20 10 2 9-12M61 17l13 20-10 2-9-12" fill="#301923"/>
+  <rect x="35" y="81" width="11" height="8" fill="#141019"/><rect x="51" y="81" width="12" height="8" fill="#141019"/>
+ </g>
+ <g id="surgeon">
+  <rect x="31" y="78" width="34" height="11" fill="#171a20"/><path d="M36 48h24l13 32H23z" fill="#c4c0b4"/>
+  <path d="M37 27q1-17 13-17t13 17v25H37z" fill="#d9d4c8"/><path d="M34 22h31v8H34z" fill="#777e86"/>
+  <rect x="39" y="31" width="22" height="21" fill="#d8c9b9"/><rect x="42" y="37" width="4" height="3" fill="#30343b"/>
+  <rect x="54" y="37" width="4" height="3" fill="#30343b"/><path d="M45 47h10l-5 3z" fill="#82736e"/>
+  <path d="M34 50l-10 29 12 1 7-24M62 50l10 29-12 1-7-24" fill="#9ba2a6"/>
+  <path d="M38 52h20l-4 13H42z" fill="#e5dfd1"/><path d="M47 54h4v18h-4z" fill="#7b858e"/>
+  <rect x="27" y="56" width="7" height="23" fill="#c4c0b4"/><rect x="62" y="56" width="7" height="23" fill="#c4c0b4"/>
+  <rect x="35" y="81" width="11" height="8" fill="#171a20"/><rect x="51" y="81" width="12" height="8" fill="#171a20"/>
  </g>
 </defs>
-<g transform="translate(0,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(96,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(192,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(288,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(384,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(480,0)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#crowe"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(0,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(96,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(192,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(288,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(384,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(480,96)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#eleanor"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(0,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(96,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(192,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(288,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(384,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g><g transform="translate(480,192)"><rect x="0" y="0" width="96" height="96" fill="none"/><use href="#villain"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,0)"><use href="#crowe" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,0)"><use href="#crowe" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,0)"><use href="#crowe" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,0)"><use href="#crowe" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,0)"><use href="#crowe" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,0)"><use href="#crowe" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,96)"><use href="#eleanor" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,96)"><use href="#eleanor" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,96)"><use href="#eleanor" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,96)"><use href="#eleanor" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,96)"><use href="#eleanor" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,96)"><use href="#eleanor" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,192)"><use href="#hollow" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,192)"><use href="#hollow" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,192)"><use href="#hollow" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,192)"><use href="#hollow" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,192)"><use href="#hollow" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,192)"><use href="#hollow" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,288)"><use href="#redveil" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,288)"><use href="#redveil" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,288)"><use href="#redveil" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,288)"><use href="#redveil" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,288)"><use href="#redveil" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,288)"><use href="#redveil" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(0,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(96,384)"><use href="#surgeon" transform="translate(0,1)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(192,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(288,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(384,384)"><use href="#surgeon" transform="translate(0,1)"/><rect x="35" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
+<g transform="translate(480,384)"><use href="#surgeon" transform="translate(0,0)"/><rect x="37" y="88" width="25" height="3" fill="#080a10" opacity=".8"/></g>
 </svg>
