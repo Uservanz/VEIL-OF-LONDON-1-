@@ -67,6 +67,8 @@ for marker, description in [
     ("func _save_game() -> void:", "save routine"),
     ("NOTIFICATION_APPLICATION_PAUSED", "Android pause save hook"),
     ("const SAVE_INTERVAL_SECONDS := 20.0", "autosave interval"),
+    ('config.set_value("progress", "npc_memory", npc_memory)', "NPC relationship persistence"),
+    ('config.get_value("progress", "npc_memory", {})', "NPC relationship restore"),
     ("func _update_day_night() -> void:", "day/night system"),
     ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
     ('"unique_story_character"', "unique story-character registry"),
