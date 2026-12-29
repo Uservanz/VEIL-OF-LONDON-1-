@@ -252,7 +252,8 @@ var day_label: Label
 var world_event_label: Label
 var district_label: Label
 var world_map: WorldMapPanel
-var map_button: Button
+	var map_button: Button
+var jump_button: Button
 var current_district_name := ""
 var wanted_label: Label
 var arrest_label: Label
@@ -498,6 +499,7 @@ func _build_world() -> void:
 		_add_topdown_building(building[0], building[1], building[2])
 	_add_pixel_world_details()
 	_add_animated_environment_details()
+	_add_street_details()
 
 	# New eastern districts and a southern city belt make the world substantially larger.
 	# Every district is part of the same continuous walkable map.
@@ -712,6 +714,34 @@ func _add_pixel_tree(pos: Vector2) -> void:
 	highlight.position = pos
 	highlight.color = Color("#3D5A46")
 	add_child(highlight)
+
+
+
+func _add_street_details() -> void:
+	# Victorian cobbled-road detail: kerbs, dashed lane stones, crosswalks and drains.
+	for road_y in [380.0, 1030.0, 1580.0, 2140.0]:
+		_add_rect(Vector2(0, road_y), Vector2(WORLD_WIDTH, 3), Color("#756451"), -9)
+		_add_rect(Vector2(0, road_y + 126.0), Vector2(WORLD_WIDTH, 3), Color("#756451"), -9)
+		for i in range(0, 60):
+			var mark_x := 70.0 + float(i) * 198.0
+			_add_rect(Vector2(mark_x, road_y + 61.0), Vector2(74, 3), Color("#81766A"), -9)
+		for i in range(0, 12):
+			var drain_x := 360.0 + float(i) * 930.0
+			_add_rect(Vector2(drain_x, road_y + 12.0), Vector2(42, 10), Color("#10151B"), -9)
+			for grate in range(5):
+				_add_rect(Vector2(drain_x + 4.0 + float(grate) * 8.0, road_y + 14.0), Vector2(3, 6), Color("#657078"), -9)
+	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0, 8250.0, 9700.0, 11000.0]:
+		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, WORLD_HEIGHT), Color("#756451"), -9)
+		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, WORLD_HEIGHT), Color("#756451"), -9)
+		for i in range(0, 12):
+			var crossing_y := 90.0 + float(i) * 220.0
+			for stripe in range(5):
+				_add_rect(Vector2(road_x + 18.0 + float(stripe) * 18.0, crossing_y), Vector2(10, 38), Color("#8B8174"), -9)
+	# Scattered cobbles add texture without cluttering the character's walking lane.
+	for i in range(150):
+		var cobble_x := 45.0 + float((i * 173) % 11900)
+		var cobble_y := 565.0 + float((i * 97) % 430)
+		_add_rect(Vector2(cobble_x, cobble_y), Vector2(9 + float(i % 3) * 3.0, 2), Color("#343640"), -9)
 
 
 func _add_pixel_paving(x: float, y: float) -> void:
@@ -963,6 +993,9 @@ func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 	])
 	polygon.position = pos
 	polygon.color = color
+	# Roads and the ground are always beneath characters, regardless of Y-sort position.
+	if size.x >= 1000.0 or size.y >= 1000.0:
+		polygon.z_index = -10
 	add_child(polygon)
 
 
@@ -1162,7 +1195,7 @@ func _build_hud() -> void:
 	var talk := _make_button(root, "TALK", Vector2(706, 426), Vector2(108, 66))
 	var help := _make_button(root, "HELP", Vector2(586, 426), Vector2(108, 66))
 	var crime := _make_button(root, "CRIME", Vector2(586, 352), Vector2(108, 58))
-	var jump := _make_button(root, "JUMP", Vector2(706, 352), Vector2(108, 58))
+	jump_button = _make_button(root, "JUMP", Vector2(706, 352), Vector2(108, 58))
 	var attack := _make_button(root, "HIT", Vector2(826, 274), Vector2(112, 62))
 	interior_button = _make_button(root, "ENTER", Vector2(586, 274), Vector2(108, 58))
 	interior_button.visible = false
@@ -1176,8 +1209,17 @@ func _build_hud() -> void:
 	talk.pressed.connect(_talk_to_nearest_npc)
 	help.pressed.connect(_player_help)
 	crime.pressed.connect(_player_crime)
-	jump.pressed.connect(_player_jump)
+	jump_button.pressed.connect(_player_jump)
 	attack.pressed.connect(_player_attack)
+
+
+
+func _input(event: InputEvent) -> void:
+	# Handle a second finger on JUMP independently while the first finger holds the joystick.
+	if event is InputEventScreenTouch and event.pressed and is_instance_valid(jump_button):
+		if jump_button.get_global_rect().has_point(event.position) and not is_arrested:
+			_player_jump()
+			get_viewport().set_input_as_handled()
 
 
 func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: Vector2) -> Button:

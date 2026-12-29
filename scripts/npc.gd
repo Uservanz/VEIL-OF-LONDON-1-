@@ -228,7 +228,7 @@ func set_city_time(hour: float, is_day: bool) -> void:
     var next_routine := "RESTING"
     match occupation:
         "GUARD":
-            next_routine = "WORKING" if is_day else "ALERT_PATROL"
+            next_routine = "RESTING"
         "MERCHANT":
             next_routine = "WORKING" if hour >= 7.0 and hour < 20.0 else "RESTING"
         "DOCTOR":
@@ -252,7 +252,7 @@ func set_city_activity(is_raining: bool, event_state: String) -> void:
     elif event_state == "MARKET_GATHERING":
         routine = "MARKET_GATHERING"
     elif event_state == "GUARD_PATROL":
-        routine = "ALERT_PATROL" if occupation == "GUARD" else scheduled_routine
+        routine = "RESTING" if occupation == "GUARD" else scheduled_routine
     else:
         routine = scheduled_routine
 
@@ -464,7 +464,15 @@ func _process(delta: float) -> void:
 
     # Every canonical story/villain anchor is immovable by civilian AI.
     # Only a dedicated scripted story event may change its position.
-    if is_fixed_story_anchor:
+    if occupation == "GUARD":
+        # City guards are stationary sentries; they no longer spin or patrol around their post.
+        guard_alerted = false
+        guard_target = null
+        guard_alert_time = 0.0
+        escape_time = 0.0
+        routine = "RESTING"
+        position = home_position
+    elif is_fixed_story_anchor:
         guard_alerted = false
         guard_target = null
         guard_alert_time = 0.0
@@ -488,7 +496,7 @@ func _process(delta: float) -> void:
         talk_animation_time = maxf(0.0, talk_animation_time - delta)
 
     if character_sprite != null:
-        var walking := guard_alerted or escape_time > 0.0 or routine == "WALKING"
+        var walking := occupation != "GUARD" and (guard_alerted or escape_time > 0.0 or routine == "WALKING")
         var movement_phase := walk_clock * 8.0
         if talk_animation_time > 0.0:
             character_sprite.play("talk")
@@ -505,7 +513,8 @@ func _process(delta: float) -> void:
             character_sprite.play("idle")
             character_sprite.position = Vector2(0.0, -8.0 + roundf(sin(walk_clock * 2.1) * 0.5))
             character_sprite.rotation = 0.0
-        character_sprite.flip_h = wander_direction.x < 0.0
+        if occupation != "GUARD":
+            character_sprite.flip_h = wander_direction.x < 0.0
         if mood == "AFRAID":
             character_sprite.modulate = Color(1.0, 0.78, 0.78)
         elif mood == "FRIENDLY":
@@ -531,6 +540,11 @@ func _occupation_work_offset() -> Vector2:
 
 
 func update_routine(delta: float) -> void:
+    if occupation == "GUARD":
+        routine = "RESTING"
+        position = home_position
+        return
+
     # Named story characters stay at their authored narrative locations.
     if is_fixed_story_anchor:
         routine = "RESTING"

@@ -194,7 +194,8 @@ func _apply_character_visual_effects() -> void:
 
 
 func perform_jump() -> void:
-	if action_timer > 0.0:
+	# Jump is an independent action and must remain available while movement is held.
+	if action_state == "jump":
 		return
 	action_state = "jump"
 	action_timer = 0.52
