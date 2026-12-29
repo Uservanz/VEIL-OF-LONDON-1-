@@ -143,6 +143,13 @@ func _ready() -> void:
     home_position = position
     randomize()
     set_personality()
+    # Keep named story characters' default facing deterministic between launches.
+    if special_dialogues.has(npc_name):
+        wander_direction = Vector2.RIGHT
+    else:
+        wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()
+        if wander_direction == Vector2.ZERO:
+            wander_direction = Vector2.RIGHT
     _create_character_sprite()
     queue_redraw()
 
