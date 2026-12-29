@@ -4,7 +4,7 @@ extends Node2D
 const PlayerScript = preload("res://scripts/player.gd")
 const NPCScript = preload("res://scripts/npc.gd")
 
-const WORLD_WIDTH := 3300.0
+const WORLD_WIDTH := 7600.0
 const FLOOR_Y := 454.0
 
 const WITNESS_RADIUS := 300.0
@@ -19,6 +19,7 @@ var player: CharacterBody2D
 var npcs: Array[Node2D] = []
 var discovered_clues: Array[String] = []
 var lamp_positions: Array[Vector2] = []
+var building_interior := false
 
 var world_time := 0.0
 var notice_time := 6.0
@@ -44,7 +45,7 @@ var interior_button: Button
 var is_inside_interior := false
 var saved_exterior_position := Vector2(470, FLOOR_Y)
 const HOUSE_DOOR_POSITION := Vector2(470, FLOOR_Y)
-const INTERIOR_ENTRY_POSITION := Vector2(2460, FLOOR_Y)
+const INTERIOR_ENTRY_POSITION := Vector2(6460, FLOOR_Y)
 
 var hud_label: Label
 var status_label: Label
@@ -63,7 +64,13 @@ var npc_names := [
 	"Lady Eleanor",
 	"The Hollow King",
 	"The Red Veil",
-	"The Pale Surgeon"
+	"The Pale Surgeon",
+	"Martha Bell",
+	"Samuel Finch",
+	"Isabel Moore",
+	"Henry Doyle",
+	"Clara Whitlock",
+	"Jonas Reed"
 ]
 
 var npc_jobs := [
@@ -74,7 +81,13 @@ var npc_jobs := [
 	"NOBLE",
 	"NOBLE",
 	"MERCHANT",
-	"DOCTOR"
+	"DOCTOR",
+	"WORKER",
+	"MERCHANT",
+	"NOBLE",
+	"GUARD",
+	"DOCTOR",
+	"WORKER"
 ]
 
 
@@ -113,13 +126,19 @@ func _build_world() -> void:
 	collision.shape = shape
 	floor_body.add_child(collision)
 
-	for x in range(-100, 2300, 240):
+	for x in range(-100, 5800, 240):
 		_build_building(float(x))
 
 	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 110), Color("#191B25"))
 	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 8), Color("#393743"))
 
-	for x in range(0, 2300, 42):
+	# District markers make the expanded street readable without loading screens.
+	_add_district_marker(900.0, "OLD MARKET")
+	_add_district_marker(2450.0, "EAST DOCKS")
+	_add_district_marker(3900.0, "BLACKWELL QUARTER")
+	_add_district_marker(5250.0, "NORTH GATE")
+
+	for x in range(0, 5800, 42):
 		_add_rect(
 			Vector2(float(x), 445.0 + randf_range(0.0, 5.0)),
 			Vector2(28, 4),
@@ -134,10 +153,16 @@ func _build_world() -> void:
 		Vector2(850, FLOOR_Y),
 		Vector2(1220, FLOOR_Y),
 		Vector2(1510, FLOOR_Y),
-		Vector2(2260, FLOOR_Y)
+		Vector2(2260, FLOOR_Y),
+		Vector2(2700, FLOOR_Y),
+		Vector2(3150, FLOOR_Y),
+		Vector2(3650, FLOOR_Y),
+		Vector2(4150, FLOOR_Y),
+		Vector2(4750, FLOOR_Y),
+		Vector2(5350, FLOOR_Y)
 	]
 
-	for i in range(npc_positions.size()):
+	for i in range(mini(npc_positions.size(), npc_names.size(), npc_jobs.size())):
 		var npc := Node2D.new()
 		npc.name = "NPC_" + str(i + 1)
 		npc.position = npc_positions[i]
@@ -152,6 +177,16 @@ func _build_world() -> void:
 		npc.connect("special_interaction", _on_special_interaction)
 
 		npcs.append(npc)
+
+
+func _add_district_marker(x: float, district_name: String) -> void:
+	_add_rect(Vector2(x, FLOOR_Y - 145.0), Vector2(190.0, 34.0), Color("#211C26"))
+	var label := Label.new()
+	label.text = district_name
+	label.position = Vector2(x + 10.0, FLOOR_Y - 141.0)
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color("#D7B889"))
+	add_child(label)
 
 
 func _build_building(x: float) -> void:
@@ -364,6 +399,8 @@ func _add_guard_label() -> void:
 
 
 func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
+	if building_interior:
+		pos.x += 4000.0
 	var polygon := Polygon2D.new()
 	polygon.polygon = PackedVector2Array([
 		Vector2.ZERO,
@@ -377,7 +414,8 @@ func _add_rect(pos: Vector2, size: Vector2, color: Color) -> void:
 
 
 func _build_interior() -> void:
-	# A small Victorian home interior, placed beyond the city map.
+	# The interior is offset beyond the expanded exterior districts.
+	building_interior = true
 	_add_rect(Vector2(2400, 105), Vector2(820, 350), Color("#211D25"))
 	_add_rect(Vector2(2400, 105), Vector2(820, 12), Color("#51404A"))
 	_add_rect(Vector2(2400, 105), Vector2(12, 350), Color("#51404A"))
@@ -410,7 +448,7 @@ func _build_interior() -> void:
 	_add_rect(Vector2(2665, 315), Vector2(48, 35), Color("#B18B58"))
 
 	var floor_body := StaticBody2D.new()
-	floor_body.position = Vector2(2800, FLOOR_Y + 18.0)
+	floor_body.position = Vector2(6800, FLOOR_Y + 18.0)
 	add_child(floor_body)
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
@@ -420,7 +458,7 @@ func _build_interior() -> void:
 
 	var room_label := Label.new()
 	room_label.text = "THE OLD MERCHANT'S HOME"
-	room_label.position = Vector2(2630, 125)
+	room_label.position = Vector2(6630, 125)
 	room_label.add_theme_color_override("font_color", Color("#D7B889"))
 	room_label.add_theme_font_size_override("font_size", 16)
 	add_child(room_label)
@@ -428,7 +466,7 @@ func _build_interior() -> void:
 	# A resident inside the house, available for dialogue.
 	var house_merchant := Node2D.new()
 	house_merchant.name = "House_Merchant"
-	house_merchant.position = Vector2(2880, FLOOR_Y)
+	house_merchant.position = Vector2(6880, FLOOR_Y)
 	house_merchant.set_script(NPCScript)
 	add_child(house_merchant)
 	house_merchant.set("npc_name", "Alistair Crowe")
@@ -437,6 +475,7 @@ func _build_interior() -> void:
 	house_merchant.connect("crime_reported", _on_citizen_crime_reported)
 	house_merchant.connect("special_interaction", _on_special_interaction)
 	npcs.append(house_merchant)
+	building_interior = false
 
 
 func _build_player() -> void:
@@ -926,8 +965,8 @@ func _draw() -> void:
 	draw_circle(Vector2(1550, 85), 34, Color("#D9D5C5", 0.85))
 	draw_circle(Vector2(1562, 76), 31, Color("#090D19"))
 
-	for i in range(35):
-		var sx := float((i * 137) % 1900)
+	for i in range(90):
+		var sx := float((i * 137) % 5900)
 		var sy := float((i * 71) % 240)
 		draw_circle(Vector2(sx, sy), 1.2, Color(0.8, 0.83, 0.9, 0.45))
 
@@ -947,8 +986,8 @@ func _draw() -> void:
 			Color(1.0, 0.72, 0.38, 0.10)
 		)
 
-	for i in range(100):
-		var rx := fposmod(float(i * 83) + world_time * 150.0, 2300.0)
+	for i in range(220):
+		var rx := fposmod(float(i * 83) + world_time * 150.0, 5900.0)
 		var ry := fposmod(float(i * 47) + world_time * 240.0, 540.0)
 
 		draw_line(
@@ -960,7 +999,7 @@ func _draw() -> void:
 
 	for i in range(8):
 		var y := 310.0 + float(i) * 23.0
-		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, 2500.0)
+		var drift := fposmod(world_time * (12.0 + i) + i * 250.0, 5900.0)
 
 		draw_rect(
 			Rect2(Vector2(drift - 300.0, y + sin(world_time + i) * 5.0), Vector2(340, 15)),
