@@ -5,6 +5,7 @@ signal npc_nearby(message: String)
 signal form_changed(new_form: String)
 signal action_performed(action: String)
 signal reputation_changed(score: int)
+signal attack_performed
 
 const WALK_SPEED := 190.0
 const RUN_SPEED := 285.0
@@ -19,6 +20,8 @@ var power_cooldown := 0.0
 var nearby_cooldown := 0.0
 var power_flash := 0.0
 var action_cooldown := 0.0
+var action_state := ""
+var action_timer := 0.0
 
 var reputation_score := 0
 
@@ -104,14 +107,53 @@ func _process(delta: float) -> void:
 
 	coat_sway = sin(animation_time * 8.0) * movement_blend
 
+	if action_timer > 0.0:
+		action_timer = maxf(0.0, action_timer - delta)
+		if action_timer <= 0.0:
+			action_state = ""
+
 	if character_sprite != null:
 		character_sprite.flip_h = facing < 0
-		if velocity.length() < 10.0:
-			character_sprite.play("idle")
-		elif velocity.length() > WALK_SPEED + 5.0:
-			character_sprite.play("run")
-		else:
-			character_sprite.play("walk")
+		character_sprite.position = Vector2(0, -8)
+		character_sprite.scale = Vector2.ONE
+		match action_state:
+			"jump":
+				character_sprite.play("jump")
+				var jump_progress := 1.0 - (action_timer / 0.52)
+				character_sprite.position.y -= sin(jump_progress * PI) * 18.0
+				character_sprite.scale = Vector2(1.0, 1.0 + sin(jump_progress * PI) * 0.08)
+			"attack":
+				character_sprite.play("attack")
+				character_sprite.position.x = float(facing) * 5.0
+			"talk":
+				character_sprite.play("talk")
+			_:
+				if velocity.length() < 10.0:
+					character_sprite.play("idle")
+				elif velocity.length() > WALK_SPEED + 5.0:
+					character_sprite.play("run")
+				else:
+					character_sprite.play("walk")
+
+
+func perform_jump() -> void:
+	if action_timer > 0.0:
+		return
+	action_state = "jump"
+	action_timer = 0.52
+
+
+func perform_attack() -> void:
+	if action_timer > 0.0:
+		return
+	action_state = "attack"
+	action_timer = 0.38
+	attack_performed.emit()
+
+
+func play_talk() -> void:
+	action_state = "talk"
+	action_timer = 0.75
 
 
 func toggle_form() -> void:
@@ -223,6 +265,24 @@ func _create_character_frames() -> SpriteFrames:
 	frames.set_animation_speed("run", 11.0)
 	frames.add_frame("run", _atlas_frame(atlas, 4))
 	frames.add_frame("run", _atlas_frame(atlas, 5))
+
+	frames.add_animation("jump")
+	frames.set_animation_loop("jump", false)
+	frames.set_animation_speed("jump", 12.0)
+	for frame_index in [2, 3, 4, 5]:
+		frames.add_frame("jump", _atlas_frame(atlas, frame_index))
+
+	frames.add_animation("attack")
+	frames.set_animation_loop("attack", false)
+	frames.set_animation_speed("attack", 14.0)
+	for frame_index in [1, 2, 3]:
+		frames.add_frame("attack", _atlas_frame(atlas, frame_index))
+
+	frames.add_animation("talk")
+	frames.set_animation_loop("talk", true)
+	frames.set_animation_speed("talk", 4.0)
+	for frame_index in [0, 1, 0, 1]:
+		frames.add_frame("talk", _atlas_frame(atlas, frame_index))
 	return frames
 
 
