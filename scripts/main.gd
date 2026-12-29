@@ -116,67 +116,123 @@ func _build_background() -> void:
 
 
 func _build_world() -> void:
-	var floor_body := StaticBody2D.new()
-	floor_body.position = Vector2(WORLD_WIDTH / 2.0, FLOOR_Y + 18.0)
-	add_child(floor_body)
+	# Large top-down city ground with connected streets and walkable courtyards.
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 1800), Color("#171923"))
+	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, 1800), Color("#1B2028"))
 
-	var collision := CollisionShape2D.new()
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(WORLD_WIDTH, 48.0)
-	collision.shape = shape
-	floor_body.add_child(collision)
+	# Main east-west boulevard and secondary lanes.
+	_add_rect(Vector2(0, 380), Vector2(WORLD_WIDTH, 170), Color("#34313A"))
+	_add_rect(Vector2(0, 435), Vector2(WORLD_WIDTH, 5), Color("#74614E"))
+	_add_rect(Vector2(0, 490), Vector2(WORLD_WIDTH, 4), Color("#74614E"))
+	_add_rect(Vector2(0, 1030), Vector2(WORLD_WIDTH, 125), Color("#302E38"))
 
-	for x in range(-100, 5800, 240):
-		_build_building(float(x))
+	# Cross streets connect all districts; the map remains one continuous space.
+	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0]:
+		_add_rect(Vector2(road_x, 0), Vector2(120, 1800), Color("#302E38"))
+		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, 1800), Color("#5C514B"))
+		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, 1800), Color("#5C514B"))
 
-	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 110), Color("#191B25"))
-	_add_rect(Vector2(0, FLOOR_Y), Vector2(WORLD_WIDTH, 8), Color("#393743"))
+	# Courtyards and paved squares give the districts distinct silhouettes.
+	for square in [Vector2(220, 620), Vector2(1120, 620), Vector2(2600, 620), Vector2(4200, 620), Vector2(5750, 620)]:
+		_add_rect(square, Vector2(260, 210), Color("#252832"))
+		_add_rect(square + Vector2(12, 12), Vector2(236, 186), Color("#292D35"))
 
-	# District markers make the expanded street readable without loading screens.
-	_add_district_marker(900.0, "OLD MARKET")
-	_add_district_marker(2450.0, "EAST DOCKS")
-	_add_district_marker(3900.0, "BLACKWELL QUARTER")
-	_add_district_marker(5250.0, "NORTH GATE")
+	# Top-down buildings: roof footprints, trim, doorways and solid collision.
+	var buildings := [
+		[Vector2(180, 100), Vector2(260, 190), Color("#51404A")],
+		[Vector2(520, 780), Vector2(230, 190), Color("#48515A")],
+		[Vector2(1040, 100), Vector2(250, 200), Color("#5A4540")],
+		[Vector2(1430, 790), Vector2(270, 190), Color("#51404A")],
+		[Vector2(2440, 100), Vector2(280, 200), Color("#48515A")],
+		[Vector2(2800, 790), Vector2(250, 190), Color("#59463B")],
+		[Vector2(3250, 100), Vector2(260, 200), Color("#51404A")],
+		[Vector2(4000, 100), Vector2(270, 200), Color("#48515A")],
+		[Vector2(4380, 790), Vector2(250, 190), Color("#5A4540")],
+		[Vector2(4850, 100), Vector2(260, 200), Color("#51404A")],
+		[Vector2(5550, 100), Vector2(270, 200), Color("#48515A")],
+		[Vector2(5900, 790), Vector2(250, 190), Color("#59463B")],
+		[Vector2(7100, 100), Vector2(260, 200), Color("#51404A")],
+		[Vector2(7100, 790), Vector2(260, 190), Color("#48515A")]
+	]
+	for building in buildings:
+		_add_topdown_building(building[0], building[1], building[2])
 
-	for x in range(0, 5800, 42):
-		_add_rect(
-			Vector2(float(x), 445.0 + randf_range(0.0, 5.0)),
-			Vector2(28, 4),
-			Color("#343440")
-		)
+	# District titles are placed above the boulevard.
+	_add_topdown_district(Vector2(180, 320), "OLD MARKET")
+	_add_topdown_district(Vector2(1900, 320), "EAST DOCKS")
+	_add_topdown_district(Vector2(3650, 320), "BLACKWELL QUARTER")
+	_add_topdown_district(Vector2(5350, 320), "NORTH GATE")
+
+	# Warm street lamps and small planted courtyards.
+	lamp_positions.clear()
+	for lamp in [Vector2(360, 360), Vector2(1080, 360), Vector2(1700, 360), Vector2(2550, 360), Vector2(3300, 360), Vector2(4150, 360), Vector2(4900, 360), Vector2(5750, 360), Vector2(6500, 360)]:
+		lamp_positions.append(lamp)
+		_add_rect(lamp + Vector2(-3, -22), Vector2(6, 25), Color("#5A4B3B"))
+		_add_rect(lamp + Vector2(-10, -31), Vector2(20, 12), Color("#292630"))
+		_add_rect(lamp + Vector2(-6, -28), Vector2(12, 7), Color("#E8AD55"))
 
 	var npc_positions := [
-		Vector2(390, FLOOR_Y),
-		Vector2(690, FLOOR_Y),
-		Vector2(1040, FLOOR_Y),
-		Vector2(1390, FLOOR_Y),
-		Vector2(850, FLOOR_Y),
-		Vector2(1220, FLOOR_Y),
-		Vector2(1510, FLOOR_Y),
-		Vector2(2260, FLOOR_Y),
-		Vector2(2700, FLOOR_Y),
-		Vector2(3150, FLOOR_Y),
-		Vector2(3650, FLOOR_Y),
-		Vector2(4150, FLOOR_Y),
-		Vector2(4750, FLOOR_Y),
-		Vector2(5350, FLOOR_Y)
+		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
+		Vector2(1980, 500), Vector2(2520, 600), Vector2(2950, 500), Vector2(3400, 620),
+		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
+		Vector2(6100, 500), Vector2(6650, 600)
 	]
-
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
 		var npc := Node2D.new()
 		npc.name = "NPC_" + str(i + 1)
 		npc.position = npc_positions[i]
 		npc.set_script(NPCScript)
 		add_child(npc)
-
 		npc.set("npc_name", npc_names[i])
 		npc.call("set_occupation", npc_jobs[i])
-
 		npc.connect("dialogue_requested", _on_npc_dialogue)
 		npc.connect("crime_reported", _on_citizen_crime_reported)
 		npc.connect("special_interaction", _on_special_interaction)
-
 		npcs.append(npc)
+
+	# A continuous outer boundary keeps the player inside the explorable city.
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
+	_add_world_boundary(Vector2(12, 900), Vector2(24, 1800))
+	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 900), Vector2(24, 1800))
+
+
+func _add_topdown_building(pos: Vector2, size: Vector2, trim: Color) -> void:
+	var body := StaticBody2D.new()
+	body.position = pos + size * 0.5
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = size - Vector2(12, 12)
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	_add_rect(pos, size, Color("#0C0F18"))
+	_add_rect(pos + Vector2(8, 8), size - Vector2(16, 16), Color("#25232D"))
+	_add_rect(pos + Vector2(16, 16), size - Vector2(32, 32), Color("#171A25"))
+	_add_rect(pos + Vector2(18, 18), Vector2(size.x - 36, 5), trim)
+	_add_rect(pos + Vector2(size.x * 0.5 - 18, size.y - 28), Vector2(36, 24), Color("#090B12"))
+	_add_rect(pos + Vector2(size.x * 0.5 - 13, size.y - 24), Vector2(26, 20), Color("#57413A"))
+
+
+func _add_topdown_district(pos: Vector2, district_name: String) -> void:
+	_add_rect(pos, Vector2(260, 34), Color("#211C26"))
+	var label := Label.new()
+	label.text = district_name
+	label.position = pos + Vector2(12, 5)
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color("#D7B889"))
+	add_child(label)
+
+
+func _add_world_boundary(pos: Vector2, size: Vector2) -> void:
+	var body := StaticBody2D.new()
+	body.position = pos
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 
 func _add_district_marker(x: float, district_name: String) -> void:
@@ -496,7 +552,7 @@ func _build_player() -> void:
 	camera.limit_left = 0
 	camera.limit_right = int(WORLD_WIDTH)
 	camera.limit_top = 0
-	camera.limit_bottom = 540
+	camera.limit_bottom = 1800
 	player.add_child(camera)
 	camera.enabled = true
 	camera.make_current()
@@ -989,7 +1045,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, WORLD_WIDTH, 540), Color("#090D19"))
+	draw_rect(Rect2(0, 0, WORLD_WIDTH, 1800), Color("#090D19"))
 
 	draw_circle(Vector2(1550, 85), 34, Color("#D9D5C5", 0.85))
 	draw_circle(Vector2(1562, 76), 31, Color("#090D19"))
