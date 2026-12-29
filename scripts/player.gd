@@ -262,43 +262,43 @@ func _check_npcs() -> void:
 
 func _create_character_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	var atlas := load("res://assets/characters/player_gothic_atlas.svg") as Texture2D
+	var atlas := load("res://assets/characters/player_outcast.svg") as Texture2D
 
 	frames.add_animation("idle")
 	frames.set_animation_loop("idle", true)
-	frames.set_animation_speed("idle", 6.0)
-	for frame_index in range(6):
-		frames.add_frame("idle", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("idle", 4.0)
+	frames.add_frame("idle", _atlas_frame(atlas, 0, 0))
+	frames.add_frame("idle", _atlas_frame(atlas, 0, 0))
 
 	frames.add_animation("walk")
 	frames.set_animation_loop("walk", true)
 	frames.set_animation_speed("walk", 12.0)
 	for frame_index in range(6):
-		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 1))
+		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("run")
 	frames.set_animation_loop("run", true)
 	frames.set_animation_speed("run", 16.0)
-	for frame_index in range(6):
-		frames.add_frame("run", _atlas_frame(atlas, frame_index, 2))
+	for frame_index in range(1, 6):
+		frames.add_frame("run", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("jump")
 	frames.set_animation_loop("jump", false)
 	frames.set_animation_speed("jump", 12.0)
-	for frame_index in range(6):
-		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 3))
+	for frame_index in [2, 3, 4, 5]:
+		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("attack")
 	frames.set_animation_loop("attack", false)
 	frames.set_animation_speed("attack", 15.0)
-	for frame_index in range(6):
-		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 4))
+	for frame_index in [1, 2, 3, 4, 5]:
+		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("talk")
 	frames.set_animation_loop("talk", true)
 	frames.set_animation_speed("talk", 5.0)
-	for frame_index in range(6):
-		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 5))
+	for frame_index in [0, 1, 0, 1]:
+		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 0))
 	return frames
 
 
