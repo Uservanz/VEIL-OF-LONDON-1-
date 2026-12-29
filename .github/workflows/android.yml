@@ -1,0 +1,164 @@
+
+name: Build VEIL OF LONDON APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager tidak ditemukan."
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;23.2.8568313"
+
+      - name: Check project files
+        run: |
+          test -f project.godot
+          test -f export_presets.cfg
+          test -f scenes/main.tscn
+
+          grep -q 'name="Android"' export_presets.cfg
+
+          echo "Project files OK."
+
+      - name: Validate character atlas structure
+        run: |
+          python3 tools/validate_character_assets.py
+
+      - name: Validate world and gameplay contracts
+        run: |
+          python3 tools/validate_gameplay_contracts.py
+
+      - name: Enable Android texture compression
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("project.godot")
+          content = path.read_text()
+
+          setting = "textures/vram_compression/import_etc2_astc=true"
+
+          if setting not in content:
+              if "[rendering]" not in content:
+                  content += "\n[rendering]\n"
+              else:
+                  content = content.replace(
+                      "[rendering]",
+                      "[rendering]\n" + setting,
+                      1
+                  )
+
+              path.write_text(content)
+
+          print("ETC2/ASTC compression enabled.")
+          PY
+
+      - name: Install Godot 4.4.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+
+          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+          sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+
+          unzip -q Godot_v4.4.1-stable_export_templates.tpz -d "$RUNNER_TEMP/templates"
+
+          cp -a "$RUNNER_TEMP/templates/templates/." "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+
+          godot --version
+
+      - name: Configure Android export
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          mkdir -p "$HOME/.android"
+
+          keytool -genkeypair \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -validity 10000 \
+            -noprompt
+
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+          test -d "$ANDROID_HOME/platform-tools"
+          test -f "$HOME/.android/debug.keystore"
+
+      - name: Import Godot project
+        run: |
+          godot --headless --editor --path "$GITHUB_WORKSPACE" --import
+
+      - name: Run headless scene startup smoke test
+        run: |
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 10 --verbose
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+
+          godot --headless --verbose \
+            --path "$GITHUB_WORKSPACE" \
+            --export-debug "Android" \
+            "$GITHUB_WORKSPACE/build/VEIL_OF_LONDON.apk"
+
+          test -s build/VEIL_OF_LONDON.apk
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VEIL-OF-LONDON-APK
+          path: build/VEIL_OF_LONDON.apk
+
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GODOT-BUILD-LOGS
+          path: |
+            ~/.config/godot/editor_settings-4.4.tres
+          if-no-files-found: ignore
