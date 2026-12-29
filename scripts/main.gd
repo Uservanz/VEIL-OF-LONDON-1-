@@ -652,7 +652,7 @@ func _on_player_action(action: String) -> void:
 			continue
 
 		var distance := player.global_position.distance_to(npc.global_position)
-		var is_guard := npc.get("occupation") == "GUARD"
+		var is_guard: bool = npc.get("occupation") == "GUARD"
 
 		if action == "CRIME" and is_guard and distance <= GUARD_RADIUS:
 			npc.call("alert_guard", player)
