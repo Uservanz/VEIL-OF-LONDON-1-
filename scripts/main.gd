@@ -138,6 +138,9 @@ var lamp_positions: Array[Vector2] = []
 var building_interior := false
 
 var world_time := 0.0
+var save_timer := 0.0
+const SAVE_INTERVAL_SECONDS := 20.0
+const SAVE_PATH := "user://veil_of_london_save.cfg"
 var notice_time := 6.0
 
 # A complete in-game day lasts 20 real minutes:
@@ -200,6 +203,66 @@ func _ready() -> void:
 	_build_jail()
 	_build_interior()
 	_build_player()
+	_load_game()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
+
+
+func _load_game() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return
+
+	world_time = maxf(0.0, float(config.get_value("world", "time", 0.0)))
+	var saved_position: Variant = config.get_value("player", "position", CITY_RETURN_POSITION)
+	if saved_position is Vector2:
+		var candidate: Vector2 = saved_position
+		if candidate.x >= 32.0 and candidate.x <= WORLD_WIDTH - 32.0 and candidate.y >= 32.0 and candidate.y <= WORLD_HEIGHT - 32.0:
+			player.global_position = candidate
+
+	var saved_form := str(config.get_value("player", "form", "CITIZEN"))
+	if saved_form in ["CITIZEN", "THE ABYSS", "THE RADIANT"]:
+		player.set("form", saved_form)
+	var saved_reputation := clampi(int(config.get_value("player", "reputation", 0)), -100, 100)
+	player.set("reputation_score", saved_reputation)
+	reputation = saved_reputation
+	if reputation >= 50:
+		status = "HERO"
+	elif reputation <= -50:
+		status = "VILLAIN"
+	else:
+		status = "CITIZEN"
+
+	var saved_clues: Variant = config.get_value("progress", "clues", [])
+	discovered_clues.clear()
+	if saved_clues is Array:
+		for clue in saved_clues:
+			if clue is String and not discovered_clues.has(clue):
+				discovered_clues.append(clue)
+
+	wanted_score = clampi(int(config.get_value("world", "wanted_score", 0)), 0, 100)
+	_update_wanted_level()
+	status_label.text = "IDENTITY: " + status
+	reputation_label.text = "REPUTATION: " + str(reputation)
+	_show_notice("Saved progress restored. Clues: " + str(discovered_clues.size()) + "/6")
+
+
+func _save_game() -> void:
+	if not is_instance_valid(player):
+		return
+	var config := ConfigFile.new()
+	config.set_value("world", "time", world_time)
+	config.set_value("world", "wanted_score", wanted_score)
+	config.set_value("player", "position", player.global_position)
+	config.set_value("player", "form", str(player.get("form")))
+	config.set_value("player", "reputation", int(player.get("reputation_score")))
+	config.set_value("progress", "clues", discovered_clues)
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		push_warning("Could not save VEIL OF LONDON progress: " + str(error))
 
 
 func _build_background() -> void:
@@ -1281,6 +1344,10 @@ func _update_prison_guard() -> void:
 
 func _process(delta: float) -> void:
 	world_time += delta
+	save_timer += delta
+	if save_timer >= SAVE_INTERVAL_SECONDS:
+		save_timer = 0.0
+		_save_game()
 	_update_prison_guard()
 
 	if is_inside_interior:
