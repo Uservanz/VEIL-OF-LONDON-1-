@@ -73,6 +73,18 @@ for marker, description in [
     ('npc.set("report_timer", clampf(float(memory.get("report_timer", 0.0)), 0.0, report_delay))', "pending NPC crime report restore"),
     ("func _update_day_night() -> void:", "day/night system"),
     ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
+    ('const SAVE_VERSION := 2', "save schema version 2"),
+    ('config.set_value("session", "is_arrested", is_arrested)', "prison state persistence"),
+    ('config.set_value("session", "arrest_timer", maxf(0.0, arrest_timer))', "prison timer persistence"),
+    ('config.set_value("session", "saved_city_position", saved_city_position)', "prison return position persistence"),
+    ('config.set_value("session", "escape_progress", escape_progress)', "prison escape progress persistence"),
+    ('config.set_value("session", "is_inside_interior", is_inside_interior)', "building interior state persistence"),
+    ('config.set_value("session", "saved_exterior_position", saved_exterior_position)', "building return position persistence"),
+    ('is_arrested = bool(config.get_value("session", "is_arrested", false))', "prison state restore"),
+    ('arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE)', "prison timer restore"),
+    ('escape_progress = clampi(int(config.get_value("session", "escape_progress", 0)), 0, 3)', "prison escape progress restore"),
+    ('is_inside_interior = bool(config.get_value("session", "is_inside_interior", false))', "building interior state restore"),
+    ('player.set_physics_process(false)', "player pause while restoring prison state"),
     ('"unique_story_character"', "unique story-character registry"),
 ]:
     require(marker in main, f"Core gameplay contract is missing: {description}.")
