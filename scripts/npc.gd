@@ -500,7 +500,7 @@ func _refresh_character_frames() -> void:
         atlas = load("res://assets/characters/special_atlas.svg") as Texture2D
         row = special_row
     else:
-        atlas = load("res://assets/characters/npc_gothic_atlas.svg") as Texture2D
+        atlas = load("res://assets/characters/npc_atlas.svg") as Texture2D
         match occupation:
             "MERCHANT", "NOBLE":
                 row = 1
