@@ -265,6 +265,8 @@ func _load_game() -> void:
 			npc.set("talk_count", maxi(0, int(memory.get("talk_count", 0))))
 			npc.set("has_seen_crime", bool(memory.get("has_seen_crime", false)))
 			npc.set("has_reported_crime", bool(memory.get("has_reported_crime", false)))
+			var report_delay := maxf(0.0, float(npc.get("report_delay")))
+			npc.set("report_timer", clampf(float(memory.get("report_timer", 0.0)), 0.0, report_delay))
 			npc.call("update_mood")
 
 	wanted_score = clampi(int(config.get_value("world", "wanted_score", 0)), 0, 100)
@@ -297,7 +299,8 @@ func _save_game() -> void:
 			"crime_count": int(npc.get("crime_count")),
 			"talk_count": int(npc.get("talk_count")),
 			"has_seen_crime": bool(npc.get("has_seen_crime")),
-			"has_reported_crime": bool(npc.get("has_reported_crime"))
+			"has_reported_crime": bool(npc.get("has_reported_crime")),
+			"report_timer": maxf(0.0, float(npc.get("report_timer")))
 		}
 	config.set_value("progress", "npc_memory", npc_memory)
 	var error := config.save(SAVE_PATH)
