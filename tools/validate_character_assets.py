@@ -12,7 +12,7 @@ ATLASES = {
     "assets/characters/player_outcast.svg": (6, 1),
     "assets/characters/player_gothic_atlas.svg": (6, 6),
     "assets/characters/npc_gothic_atlas.svg": (6, 4),
-    "assets/characters/special_atlas.svg": (6, 11),
+    "assets/characters/special_atlas.svg": (6, 21),
 }
 
 

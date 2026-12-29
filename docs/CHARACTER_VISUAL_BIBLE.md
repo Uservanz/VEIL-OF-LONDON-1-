@@ -11,8 +11,8 @@ This is the canonical visual continuity contract for every visible actor and ani
 - A character's face, hair, body proportions, costume, palette, accessories and identifying marks are immutable across every frame and scene.
 
 ## Named human characters — special_atlas.svg
-Rows 0–10, six 96×96 cells per row:
-0 Alistair Crowe; 1 Lady Eleanor; 2 The Hollow King; 3 The Red Veil; 4 The Pale Surgeon; 5 The Crimson Oath; 6 The Fallen Noble; 7 The White Reaper; 8 The Masked; 9 The Mechanist; 10 The Fallen Angel.
+Rows 0–20, six 96×96 cells per row:
+0 Alistair Crowe; 1 Lady Eleanor; 2 The Hollow King; 3 The Red Veil; 4 The Pale Surgeon; 5 The Crimson Oath; 6 The Fallen Noble; 7 The White Reaper; 8 The Masked; 9 The Mechanist; 10 The Fallen Angel; 11 Arthur Whitmore; 12 Edmund Graves; 13 Isabel Moore; 14 Henry Doyle; 15 William Ashford; 16 Martha Bell; 17 Clara Whitlock; 18 Thomas Blackwood; 19 Samuel Finch; 20 Jonas Reed.
 The six villains remain distinct from the other story anchors. Never reuse or recolour another named character as a substitute.
 
 ## Ordinary human NPC archetypes — npc_gothic_atlas.svg
@@ -21,7 +21,7 @@ Rows are stable occupation archetypes: 0 worker/citizen, 1 merchant/noble, 2 gua
 ## Full character roster coverage
 - Named story NPCs: Alistair Crowe, Lady Eleanor, The Hollow King, The Red Veil, The Pale Surgeon.
 - Main villains: The Crimson Oath, The Fallen Noble, The White Reaper, The Masked, The Mechanist, The Fallen Angel.
-- Other named human NPCs: Arthur Whitmore, Edmund Graves, Isabel Moore, Henry Doyle, William Ashford, Martha Bell, Clara Whitlock, Thomas Blackwood, Samuel Finch and Jonas Reed. Each needs a unique authored design slot before final visual approval.
+- Other named human NPCs now have dedicated authored rows 11–20 in the special atlas, with unique clothing/headwear palettes and stable row mapping.
 - Ambient citizens: worker, merchant, guard, doctor and noble silhouettes; future variants need stable IDs.
 - Creature/effect atlas rows: 0 Sewer Crawler; 1 Hollow Hound; 2 Drowned Revenant; 3 Thorn Wraith; 4 Abyssal Tentacle; 5 Shadow Tendril; 6 Crimson Sigil; 7 Void Orb.
 - Tentacles are separate articulated supernatural assets. Skill VFX need fixed origin, palette, shape language and a documented four-frame loop.

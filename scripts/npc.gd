@@ -616,6 +616,26 @@ func _refresh_character_frames() -> void:
             special_row = 9
         "The Fallen Angel":
             special_row = 10
+        "Arthur Whitmore":
+            special_row = 11
+        "Edmund Graves":
+            special_row = 12
+        "Isabel Moore":
+            special_row = 13
+        "Henry Doyle":
+            special_row = 14
+        "William Ashford":
+            special_row = 15
+        "Martha Bell":
+            special_row = 16
+        "Clara Whitlock":
+            special_row = 17
+        "Thomas Blackwood":
+            special_row = 18
+        "Samuel Finch":
+            special_row = 19
+        "Jonas Reed":
+            special_row = 20
 
     var atlas: Texture2D
     var row := 0
