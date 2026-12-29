@@ -248,46 +248,48 @@ func _check_npcs() -> void:
 
 func _create_character_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	var atlas := load("res://assets/characters/player_outcast.svg") as Texture2D
+	var atlas := load("res://assets/characters/player_gothic_atlas.svg") as Texture2D
 
 	frames.add_animation("idle")
 	frames.set_animation_loop("idle", true)
-	frames.add_frame("idle", _atlas_frame(atlas, 0))
+	frames.set_animation_speed("idle", 5.0)
+	for frame_index in range(6):
+		frames.add_frame("idle", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("walk")
 	frames.set_animation_loop("walk", true)
-	frames.set_animation_speed("walk", 8.0)
-	for frame_index in range(1, 5):
-		frames.add_frame("walk", _atlas_frame(atlas, frame_index))
+	frames.set_animation_speed("walk", 9.0)
+	for frame_index in range(6):
+		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 1))
 
 	frames.add_animation("run")
 	frames.set_animation_loop("run", true)
-	frames.set_animation_speed("run", 11.0)
-	frames.add_frame("run", _atlas_frame(atlas, 4))
-	frames.add_frame("run", _atlas_frame(atlas, 5))
+	frames.set_animation_speed("run", 13.0)
+	for frame_index in range(6):
+		frames.add_frame("run", _atlas_frame(atlas, frame_index, 2))
 
 	frames.add_animation("jump")
 	frames.set_animation_loop("jump", false)
 	frames.set_animation_speed("jump", 12.0)
-	for frame_index in [2, 3, 4, 5]:
-		frames.add_frame("jump", _atlas_frame(atlas, frame_index))
+	for frame_index in range(6):
+		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 3))
 
 	frames.add_animation("attack")
 	frames.set_animation_loop("attack", false)
-	frames.set_animation_speed("attack", 14.0)
-	for frame_index in [1, 2, 3]:
-		frames.add_frame("attack", _atlas_frame(atlas, frame_index))
+	frames.set_animation_speed("attack", 15.0)
+	for frame_index in range(6):
+		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 4))
 
 	frames.add_animation("talk")
 	frames.set_animation_loop("talk", true)
-	frames.set_animation_speed("talk", 4.0)
-	for frame_index in [0, 1, 0, 1]:
-		frames.add_frame("talk", _atlas_frame(atlas, frame_index))
+	frames.set_animation_speed("talk", 5.0)
+	for frame_index in range(6):
+		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 5))
 	return frames
 
 
-func _atlas_frame(atlas: Texture2D, frame_index: int) -> AtlasTexture:
+func _atlas_frame(atlas: Texture2D, column: int, row: int) -> AtlasTexture:
 	var frame := AtlasTexture.new()
 	frame.atlas = atlas
-	frame.region = Rect2(frame_index * 96, 0, 96, 96)
+	frame.region = Rect2(column * 96, row * 96, 96, 96)
 	return frame
