@@ -313,6 +313,24 @@ func _build_world() -> void:
 	for i in range(mini(npc_positions.size(), mini(npc_names.size(), npc_jobs.size()))):
 		_spawn_unique_npc(npc_names[i], npc_jobs[i], npc_positions[i], "NPC_" + str(i + 1))
 
+	# Additional named civilians populate the newly opened districts at authored positions.
+	var expansion_citizens := [
+		["Martha Doyle", "WORKER", Vector2(8050, 590)],
+		["Henry Bell", "MERCHANT", Vector2(8750, 900)],
+		["Agnes Whitlock", "DOCTOR", Vector2(9450, 590)],
+		["Peter Finch", "GUARD", Vector2(10150, 900)],
+		["Clara Wren", "NOBLE", Vector2(10900, 590)],
+		["Samuel Pike", "WORKER", Vector2(11600, 900)],
+		["Edith Marsh", "MERCHANT", Vector2(1450, 1900)],
+		["Jonas Reed", "WORKER", Vector2(3200, 2350)],
+		["Beatrice Shaw", "DOCTOR", Vector2(5700, 1900)],
+		["Oliver Crane", "GUARD", Vector2(8500, 2350)],
+		["Nora Vale", "NOBLE", Vector2(10800, 1900)]
+	]
+	for i in range(expansion_citizens.size()):
+		var citizen: Array = expansion_citizens[i]
+		_spawn_unique_npc(str(citizen[0]), str(citizen[1]), citizen[2], "ExpansionCitizen_" + str(i + 1))
+
 	# A continuous outer boundary keeps the player inside the explorable city.
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
