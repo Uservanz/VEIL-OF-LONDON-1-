@@ -378,6 +378,7 @@ func update_guard(delta: float) -> void:
 
     if distance > 38.0:
         var direction := (guard_target.global_position - global_position).normalized()
+        wander_direction = direction
         position += direction * guard_speed * delta
 
 
@@ -410,6 +411,7 @@ func _process(delta: float) -> void:
         escape_time -= delta
 
         if not is_interacting:
+            wander_direction = escape_direction
             position += escape_direction * movement_speed * 2.0 * delta
 
     elif not is_interacting:
