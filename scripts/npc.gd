@@ -368,6 +368,12 @@ func _process(delta: float) -> void:
 
 
 func update_routine(delta: float) -> void:
+    # Named story characters stay at their authored narrative locations.
+    # Ordinary citizens continue to use the dynamic daily routine below.
+    if special_dialogues.has(npc_name):
+        routine = "RESTING"
+        return
+
     if routine_clock >= 20.0:
         routine_clock = 0.0
 
@@ -410,8 +416,12 @@ func _refresh_character_frames() -> void:
             special_row = 0
         "Lady Eleanor":
             special_row = 1
-        "The Hollow King", "The Red Veil", "The Pale Surgeon":
+        "The Hollow King":
             special_row = 2
+        "The Red Veil":
+            special_row = 3
+        "The Pale Surgeon":
+            special_row = 4
 
     var atlas: Texture2D
     var row := 0
