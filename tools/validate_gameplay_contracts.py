@@ -82,7 +82,7 @@ for marker, description in [
     ('var active_witness_radius := WITNESS_RADIUS * (1.3 if world_event_state == "MARKET_GATHERING" else 1.0)', "market gathering witness radius"),
     ('if world_event_state == "FOG_SURGE":', "fog surge atmosphere"),
     ('var lantern_event_boost := 1.45 if world_event_state == "LANTERN_VIGIL" else 1.0', "lantern vigil lighting"),
-    ('day_label.text = "%s • %s • %s • LONDON, 1888" % [period, clock_text, weather_state]', "weather HUD display"),
+    ('day_label.text = "%s • %s • %s" % [period, clock_text, weather_state]', "weather HUD display"),
     ('if weather_state == "STORM":', "storm rain intensity"),
     ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
     ('arrest_timer = clampf(float(config.get_value("session", "arrest_timer", JAIL_SENTENCE)), 0.1, JAIL_SENTENCE * 8.0)', "extended prison sentence restore range"),
