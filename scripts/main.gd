@@ -107,7 +107,7 @@ func _update_day_night() -> void:
 		period = "NIGHT"
 
 	var clock_text := "%02d:%02d" % [hour, minute]
-	day_label.text = "%s • %s • LONDON, 1888" % [period, clock_text]
+	day_label.text = "%s • %s • %s • LONDON, 1888" % [period, clock_text, weather_state]
 	day_label.add_theme_color_override(
 		"font_color",
 		Color("#E9C27C").lerp(Color("#AFC3E0"), night_strength)
@@ -153,6 +153,8 @@ const DAY_START_MINUTES := 6 * 60
 const DAY_END_MINUTES := 18 * 60
 const DAY_START_OFFSET_SECONDS := 120.0 # Begin at 08:00.
 const LIGHT_TRANSITION_SECONDS := 60.0
+const WEATHER_CYCLE_SECONDS := 900.0
+var weather_state := "CLEAR"
 var night_strength := 0.0
 var world_modulate: CanvasModulate
 
@@ -1463,6 +1465,18 @@ func _update_prison_guard() -> void:
 		body.color = Color("#8A3438") if escape_guard_alert else Color("#202B3B")
 
 
+func _update_weather() -> void:
+	var weather_elapsed := fposmod(world_time, WEATHER_CYCLE_SECONDS)
+	if weather_elapsed < 240.0:
+		weather_state = "CLEAR"
+	elif weather_elapsed < 480.0:
+		weather_state = "FOG"
+	elif weather_elapsed < 780.0:
+		weather_state = "RAIN"
+	else:
+		weather_state = "STORM"
+
+
 func _process(delta: float) -> void:
 	world_time += delta
 	save_timer += delta
@@ -1492,6 +1506,7 @@ func _process(delta: float) -> void:
 	elif not is_arrested:
 		hud_label.text = "Explore freely • HELP citizens • TALK to meet people"
 
+	_update_weather()
 	_update_day_night()
 
 	queue_redraw()
@@ -1500,13 +1515,21 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, WORLD_WIDTH, WORLD_HEIGHT), Color("#090D19"))
 
-	# Soft fog layers drift through the streets instead of using a side-scroller sky.
+	# Fog density and drift respond to the current world weather.
+	var fog_opacity := 0.018
+	if weather_state == "FOG":
+		fog_opacity = 0.075
+	elif weather_state == "RAIN":
+		fog_opacity = 0.035
+	elif weather_state == "STORM":
+		fog_opacity = 0.055
+	var fog_speed := 7.0 if weather_state == "CLEAR" else 15.0
 	for i in range(24):
 		var fog_y := 120.0 + float(i) * 103.0
-		var fog_x := fposmod(world_time * (8.0 + float(i % 4) * 3.0) + float(i) * 510.0, WORLD_WIDTH + 500.0) - 250.0
+		var fog_x := fposmod(world_time * (fog_speed + float(i % 4) * 3.0) + float(i) * 510.0, WORLD_WIDTH + 500.0) - 250.0
 		draw_rect(
 			Rect2(Vector2(fog_x, fog_y + sin(world_time * 0.3 + i) * 12.0), Vector2(420, 30)),
-			Color(0.68, 0.74, 0.86, 0.035)
+			Color(0.68, 0.74, 0.86, fog_opacity)
 		)
 
 	for i in range(lamp_positions.size()):
@@ -1527,14 +1550,20 @@ func _draw() -> void:
 			Color(1.0, 0.72, 0.38, inner_glow)
 		)
 
-	for i in range(220):
-		var rx := fposmod(float(i * 83) + world_time * 150.0, WORLD_WIDTH)
-		var ry := fposmod(float(i * 47) + world_time * 240.0, WORLD_HEIGHT)
-
+	# Rain is only drawn during rainy weather, with stronger density in storms.
+	var rain_count := 0
+	if weather_state == "RAIN":
+		rain_count = 160
+	elif weather_state == "STORM":
+		rain_count = 260
+	for i in range(rain_count):
+		var rain_speed := 190.0 if weather_state == "RAIN" else 270.0
+		var rx := fposmod(float(i * 83) + world_time * rain_speed, WORLD_WIDTH)
+		var ry := fposmod(float(i * 47) + world_time * (rain_speed + 90.0), WORLD_HEIGHT)
 		draw_line(
 			Vector2(rx, ry),
-			Vector2(rx - 5, ry + 13),
-			Color(0.58, 0.67, 0.82, 0.20),
+			Vector2(rx - 7, ry + 17),
+			Color(0.58, 0.67, 0.82, 0.24 if weather_state == "STORM" else 0.16),
 			1.0
 		)
 
