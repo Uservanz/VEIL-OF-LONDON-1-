@@ -139,6 +139,7 @@ var building_interior := false
 var world_time := 0.0
 var save_timer := 0.0
 const SAVE_INTERVAL_SECONDS := 20.0
+const SAVE_VERSION := 1
 const SAVE_PATH := "user://veil_of_london_save.cfg"
 var notice_time := 6.0
 
@@ -215,6 +216,12 @@ func _load_game() -> void:
 	if config.load(SAVE_PATH) != OK:
 		return
 
+	# Saves created before versioning remain compatible as version 1.
+	var saved_version := int(config.get_value("meta", "version", 1))
+	if saved_version < 1 or saved_version > SAVE_VERSION:
+		push_warning("Unsupported VEIL OF LONDON save version: " + str(saved_version))
+		return
+
 	world_time = maxf(0.0, float(config.get_value("world", "time", 0.0)))
 	var saved_position: Variant = config.get_value("player", "position", CITY_RETURN_POSITION)
 	if saved_position is Vector2:
@@ -253,6 +260,7 @@ func _save_game() -> void:
 	if not is_instance_valid(player):
 		return
 	var config := ConfigFile.new()
+	config.set_value("meta", "version", SAVE_VERSION)
 	config.set_value("world", "time", world_time)
 	config.set_value("world", "wanted_score", wanted_score)
 	config.set_value("player", "position", player.global_position)
