@@ -542,7 +542,8 @@ func _build_hud() -> void:
 
 	var left := _make_button(layer, "◀", Vector2(22, 430), Vector2(76, 76))
 	var right := _make_button(layer, "▶", Vector2(108, 430), Vector2(76, 76))
-	var jump := _make_button(layer, "JUMP", Vector2(735, 430), Vector2(82, 76))
+	var up := _make_button(layer, "UP", Vector2(22, 344), Vector2(76, 76))
+	var down := _make_button(layer, "DOWN", Vector2(108, 344), Vector2(76, 76))
 	var power := _make_button(layer, "POWER", Vector2(825, 430), Vector2(112, 76))
 	var form := _make_button(layer, "FORM", Vector2(826, 340), Vector2(110, 64))
 	var talk := _make_button(layer, "TALK", Vector2(700, 340), Vector2(110, 64))
@@ -560,7 +561,10 @@ func _build_hud() -> void:
 	right.button_down.connect(func(): _player_move(1))
 	right.button_up.connect(func(): _player_move(0))
 
-	jump.pressed.connect(func(): _player_jump())
+	up.button_down.connect(func(): _player_move(2))
+	up.button_up.connect(func(): _player_move(0))
+	down.button_down.connect(func(): _player_move(3))
+	down.button_up.connect(func(): _player_move(0))
 	power.pressed.connect(func(): _player_power())
 	form.pressed.connect(func(): _player_form())
 	talk.pressed.connect(_talk_to_nearest_npc)
@@ -582,11 +586,6 @@ func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: V
 func _player_move(direction: int) -> void:
 	if not is_arrested:
 		player.set_touch_move(direction)
-
-
-func _player_jump() -> void:
-	if not is_arrested:
-		player.request_jump()
 
 
 func _player_power() -> void:
