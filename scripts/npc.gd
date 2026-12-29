@@ -166,13 +166,47 @@ func _ready() -> void:
 func set_personality() -> void:
     # Named story characters keep a consistent personality across sessions.
     match npc_name:
-        "Alistair Crowe", "Lady Eleanor", "The Hollow King", "The Red Veil", "The Pale Surgeon",
-        "The Crimson Oath", "The Fallen Noble", "The White Reaper", "The Masked", "The Mechanist",
-        "The Fallen Angel", "Arthur Whitmore", "Edmund Graves", "Isabel Moore", "Henry Doyle":
+        "Alistair Crowe":
             personality = "SUSPICIOUS"
-        "William Ashford", "Martha Bell", "Clara Whitlock":
+        "Lady Eleanor":
+            personality = "SUSPICIOUS"
+        "The Hollow King":
+            personality = "SUSPICIOUS"
+        "The Red Veil":
+            personality = "SUSPICIOUS"
+        "The Pale Surgeon":
+            personality = "SUSPICIOUS"
+        "The Crimson Oath":
+            personality = "SUSPICIOUS"
+        "The Fallen Noble":
+            personality = "SUSPICIOUS"
+        "The White Reaper":
+            personality = "SUSPICIOUS"
+        "The Masked":
+            personality = "SUSPICIOUS"
+        "The Mechanist":
+            personality = "SUSPICIOUS"
+        "The Fallen Angel":
+            personality = "SUSPICIOUS"
+        "Arthur Whitmore":
+            personality = "SUSPICIOUS"
+        "Edmund Graves":
+            personality = "SUSPICIOUS"
+        "Isabel Moore":
+            personality = "SUSPICIOUS"
+        "Henry Doyle":
+            personality = "SUSPICIOUS"
+        "William Ashford":
             personality = "FRIENDLY"
-        "Thomas Blackwood", "Samuel Finch", "Jonas Reed":
+        "Martha Bell":
+            personality = "FRIENDLY"
+        "Clara Whitlock":
+            personality = "FRIENDLY"
+        "Thomas Blackwood":
+            personality = "NORMAL"
+        "Samuel Finch":
+            personality = "NORMAL"
+        "Jonas Reed":
             personality = "NORMAL"
         _:
             var personalities := [
