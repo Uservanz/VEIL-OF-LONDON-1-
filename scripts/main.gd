@@ -549,6 +549,8 @@ func _build_hud() -> void:
 	var talk := _make_button(layer, "TALK", Vector2(700, 340), Vector2(110, 64))
 	var help := _make_button(layer, "HELP", Vector2(460, 340), Vector2(105, 64))
 	var crime := _make_button(layer, "CRIME", Vector2(575, 340), Vector2(110, 64))
+	var jump := _make_button(layer, "JUMP", Vector2(700, 250), Vector2(110, 58))
+	var attack := _make_button(layer, "HIT", Vector2(825, 250), Vector2(110, 58))
 	interior_button = _make_button(layer, "ENTER", Vector2(600, 250), Vector2(140, 58))
 	interior_button.visible = false
 	interior_button.pressed.connect(_toggle_house_interior)
@@ -570,6 +572,8 @@ func _build_hud() -> void:
 	talk.pressed.connect(_talk_to_nearest_npc)
 	help.pressed.connect(func(): _player_help())
 	crime.pressed.connect(func(): _player_crime())
+	jump.pressed.connect(_player_jump)
+	attack.pressed.connect(_player_attack)
 
 
 func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: Vector2) -> Button:
@@ -586,6 +590,31 @@ func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: V
 func _player_move(direction: int) -> void:
 	if not is_arrested:
 		player.set_touch_move(direction)
+
+
+func _player_jump() -> void:
+	if not is_arrested:
+		player.perform_jump()
+
+
+func _player_attack() -> void:
+	if is_arrested:
+		return
+	player.perform_attack()
+	var nearest_distance := 72.0
+	var nearest: Node2D = null
+	for npc in npcs:
+		if not is_instance_valid(npc):
+			continue
+		var distance := player.global_position.distance_to(npc.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = npc
+	if nearest != null:
+		nearest.call("react_to_action", "CRIME")
+		_show_notice("You struck " + str(nearest.get("npc_name")) + ".")
+	else:
+		_show_notice("You swung at the empty air.")
 
 
 func _player_power() -> void:
@@ -611,6 +640,7 @@ func _player_crime() -> void:
 func _talk_to_nearest_npc() -> void:
 	if is_arrested:
 		return
+	player.play_talk()
 
 	var nearest: Node2D = null
 	var nearest_distance := 90.0
