@@ -118,14 +118,26 @@ func _ready() -> void:
 
 
 func set_personality() -> void:
-    var personalities := [
-        "NORMAL",
-        "FRIENDLY",
-        "SHY",
-        "SUSPICIOUS"
-    ]
-
-    personality = personalities.pick_random()
+    # Named story characters keep a consistent personality across sessions.
+    match npc_name:
+        "Alistair Crowe":
+            personality = "SUSPICIOUS"
+        "Lady Eleanor":
+            personality = "SUSPICIOUS"
+        "The Hollow King":
+            personality = "SUSPICIOUS"
+        "The Red Veil":
+            personality = "SUSPICIOUS"
+        "The Pale Surgeon":
+            personality = "SUSPICIOUS"
+        _:
+            var personalities := [
+                "NORMAL",
+                "FRIENDLY",
+                "SHY",
+                "SUSPICIOUS"
+            ]
+            personality = personalities.pick_random()
 
 
 func set_occupation(job: String) -> void:
