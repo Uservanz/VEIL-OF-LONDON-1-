@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Static contract checks for core VEIL OF LONDON world and progression data."""
+
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+WORLD_PATH = ROOT / "scripts" / "world_layout.gd"
+MAIN_PATH = ROOT / "scripts" / "main.gd"
+
+world = WORLD_PATH.read_text(encoding="utf-8")
+main = MAIN_PATH.read_text(encoding="utf-8")
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        print(f"ERROR: {message}")
+        sys.exit(1)
+
+
+width_match = re.search(r"WORLD_WIDTH\s*:=\s*([0-9.]+)", world)
+height_match = re.search(r"WORLD_HEIGHT\s*:=\s*([0-9.]+)", world)
+require(width_match is not None and height_match is not None, "World dimensions are missing.")
+world_width = float(width_match.group(1))
+world_height = float(height_match.group(1))
+
+districts_block = re.search(r"const DISTRICTS\s*:=\s*\[(.*?)\n\]", world, re.S)
+require(districts_block is not None, "Canonical district registry is missing.")
+district_ids = re.findall(r'"id":\s*"([^"]+)"', districts_block.group(1))
+require(len(district_ids) >= 10, "Expected at least ten authored districts.")
+require(len(district_ids) == len(set(district_ids)), "District IDs must be unique.")
+
+story_block = re.search(r"const STORY_NPCS\s*:=\s*\[(.*?)\n\]", world, re.S)
+require(story_block is not None, "Canonical story NPC registry is missing.")
+entries = re.findall(
+    r'\{"id":\s*"([^"]+)",\s*"name":\s*"([^"]+)",.*?'
+    r'"position":\s*Vector2\(([-0-9.]+),\s*([-0-9.]+)\)\}',
+    story_block.group(1),
+)
+require(len(entries) >= 20, "Expected the authored story cast and six main villains.")
+ids = [entry[0] for entry in entries]
+names = [entry[1] for entry in entries]
+require(len(ids) == len(set(ids)), "Story character IDs must be unique.")
+require(len(names) == len(set(names)), "Story character names must be unique.")
+
+for character_id, name, raw_x, raw_y in entries:
+    x, y = float(raw_x), float(raw_y)
+    require(
+        24.0 <= x <= world_width - 24.0 and 24.0 <= y <= world_height - 24.0,
+        f"{name} ({character_id}) is outside the world bounds.",
+    )
+
+expected_villains = {
+    "villain_crimson_oath",
+    "villain_fallen_noble",
+    "villain_white_reaper",
+    "villain_masked",
+    "villain_mechanist",
+    "villain_fallen_angel",
+}
+require(expected_villains.issubset(set(ids)), "One or more of the six main villain anchors are missing.")
+
+for marker, description in [
+    ("const SAVE_PATH := \\"user://veil_of_london_save.cfg\\"", "save path"),
+    ("func _load_game() -> void:", "load routine"),
+    ("func _save_game() -> void:", "save routine"),
+    ("const SAVE_INTERVAL_SECONDS := 20.0", "autosave interval"),
+    ("func _update_day_night() -> void:", "day/night system"),
+    ("const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS", "day/night cycle"),
+    ('"unique_story_character"', "unique story-character registry"),
+]:
+    require(marker in main, f"Core gameplay contract is missing: {description}.")
+
+print(
+    f"Gameplay contracts OK: {len(district_ids)} districts, "
+    f"{len(entries)} unique story characters, six villain anchors, save/load and day/night."
+)
