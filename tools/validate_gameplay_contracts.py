@@ -64,6 +64,9 @@ expected_villains = {
 require(expected_villains.issubset(set(ids)), "One or more of the six main villain anchors are missing.")
 
 for marker, description in [
+    ("func _occupation_work_offset() -> Vector2:", "occupation-specific workplace offset"),
+    ('position = position.move_toward(work_position, movement_speed * delta)', "working NPCs move to their workplace"),
+    ('position = position.move_toward(home_position, movement_speed * delta)', "resting NPCs return home"),
     ("func set_city_time(hour: float, is_day: bool) -> void:", "occupation-based NPC day/night schedule"),
     ('next_routine = "WORKING" if is_day else "ALERT_PATROL"', "night guard patrol schedule"),
     ("func set_city_activity(is_raining: bool, event_state: String) -> void:", "NPC city activity handler"),

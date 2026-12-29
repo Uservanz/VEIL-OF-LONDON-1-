@@ -22,6 +22,7 @@ var talk_count := 0
 
 var home_x := 0.0
 var home_position := Vector2.ZERO
+var work_position := Vector2.ZERO
 var wander_direction := Vector2.RIGHT
 var walk_clock := 0.0
 var routine_clock := 0.0
@@ -144,6 +145,7 @@ var dialogues := {
 func _ready() -> void:
     home_x = position.x
     home_position = position
+    work_position = home_position + _occupation_work_offset()
     # Stable IDs are assigned by main.gd before this node enters the scene tree.
     # Story and villain anchors never use the civilian wandering system.
     is_fixed_story_anchor = name.begins_with("story_") or name.begins_with("villain_")
@@ -490,6 +492,20 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 
+func _occupation_work_offset() -> Vector2:
+    match occupation:
+        "MERCHANT":
+            return Vector2(38.0, -8.0)
+        "DOCTOR":
+            return Vector2(-30.0, -10.0)
+        "GUARD":
+            return Vector2(0.0, -34.0)
+        "NOBLE":
+            return Vector2(22.0, 16.0)
+        _:
+            return Vector2(28.0, 0.0)
+
+
 func update_routine(delta: float) -> void:
     # Named story characters stay at their authored narrative locations.
     if is_fixed_story_anchor:
@@ -497,7 +513,7 @@ func update_routine(delta: float) -> void:
         position = home_position
         return
 
-    # Weather and city events temporarily override the ordinary work/rest cycle.
+    # Weather and city events temporarily override the occupation schedule.
     if routine == "SEEKING_SHELTER":
         var shelter_direction := home_position - position
         if shelter_direction.length() > 8.0:
@@ -513,16 +529,12 @@ func update_routine(delta: float) -> void:
             position += wander_direction * movement_speed * delta
         return
 
-    if routine_clock >= 20.0:
-        routine_clock = 0.0
-
-        match routine:
-            "WORKING":
-                routine = "RESTING"
-            "RESTING":
-                routine = "WALKING"
-            "WALKING":
-                routine = "WORKING"
+    if routine == "WORKING":
+        position = position.move_toward(work_position, movement_speed * delta)
+        return
+    if routine == "RESTING":
+        position = position.move_toward(home_position, movement_speed * delta)
+        return
 
     if routine == "WALKING":
         var weather_speed_multiplier := 1.0
