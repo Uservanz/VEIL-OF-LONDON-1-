@@ -127,21 +127,28 @@ func _process(delta: float) -> void:
 
 	if character_sprite != null:
 		character_sprite.flip_h = facing < 0
-		character_sprite.position = Vector2(0, -8 + roundf(absf(sin(animation_time * 11.0)) * movement_blend))
+		var body_bob := absf(sin(animation_time * (11.0 if velocity.length() > WALK_SPEED else 8.5))) * movement_blend
+		var coat_sway_amount := sin(animation_time * 8.0) * movement_blend * 1.15
+		character_sprite.position = Vector2(coat_sway_amount, -8.0 + body_bob * 1.15)
 		character_sprite.scale = Vector2.ONE
+		character_sprite.speed_scale = 1.0
 		match action_state:
 			"jump":
 				character_sprite.play("jump")
+				character_sprite.speed_scale = 1.15
 				var jump_progress := 1.0 - (action_timer / 0.52)
 				character_sprite.position.y -= sin(jump_progress * PI) * 18.0
+				character_sprite.position.x += sin(jump_progress * PI) * float(facing) * 1.5
 				character_sprite.scale = Vector2(1.0, 1.0 + sin(jump_progress * PI) * 0.08)
 			"attack":
 				character_sprite.play("attack")
-				character_sprite.position.x = float(facing) * 5.0
+				character_sprite.speed_scale = 1.3
+				character_sprite.position.x += float(facing) * 5.0
 				character_sprite.scale = Vector2(1.04, 0.98)
 			"talk":
 				character_sprite.play("talk")
-				character_sprite.position.y = -8.0 + roundf(sin(animation_time * 14.0) * 1.0)
+				character_sprite.speed_scale = 1.0
+				character_sprite.position.y = -8.0 + sin(animation_time * 14.0) * 1.0
 			_:
 				if velocity.length() < 10.0:
 					character_sprite.play("idle")
@@ -149,7 +156,7 @@ func _process(delta: float) -> void:
 					character_sprite.play("run")
 				else:
 					character_sprite.play("walk")
-				character_sprite.speed_scale = lerpf(0.9, 1.3, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
+				character_sprite.speed_scale = lerpf(0.9, 1.35, clampf(velocity.length() / RUN_SPEED, 0.0, 1.0))
 
 
 func perform_jump() -> void:
