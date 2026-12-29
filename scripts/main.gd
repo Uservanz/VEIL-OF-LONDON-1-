@@ -271,7 +271,7 @@ func _build_world() -> void:
 		["Clara Wren", "NOBLE", Vector2(10900, 590)],
 		["Samuel Pike", "WORKER", Vector2(11600, 900)],
 		["Edith Marsh", "MERCHANT", Vector2(1450, 1900)],
-		["Jonas Reed", "WORKER", Vector2(3200, 2350)],
+		["Jonas Mercer", "WORKER", Vector2(3200, 2350)],
 		["Beatrice Shaw", "DOCTOR", Vector2(5700, 1900)],
 		["Oliver Crane", "GUARD", Vector2(8500, 2350)],
 		["Nora Vale", "NOBLE", Vector2(10800, 1900)]
