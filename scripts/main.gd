@@ -333,9 +333,9 @@ func _build_world() -> void:
 	# Additional named civilians populate the newly opened districts at authored positions.
 	var expansion_citizens := [
 		["Martha Doyle", "WORKER", Vector2(8050, 590)],
-		["Henry Bell", "MERCHANT", Vector2(8750, 900)],
+		["Henry Bell", "MERCHANT", Vector2(8850, 1460)],
 		["Agnes Whitlock", "DOCTOR", Vector2(9450, 590)],
-		["Peter Finch", "GUARD", Vector2(10150, 900)],
+		["Peter Finch", "GUARD", Vector2(10050, 1460)],
 		["Clara Wren", "NOBLE", Vector2(10900, 590)],
 		["Samuel Pike", "WORKER", Vector2(11600, 900)],
 		["Edith Marsh", "MERCHANT", Vector2(1450, 1900)],
