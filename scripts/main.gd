@@ -1476,6 +1476,16 @@ func _update_prison_guard() -> void:
 		body.color = Color("#8A3438") if escape_guard_alert else Color("#202B3B")
 
 
+func _update_city_activity() -> void:
+	# City ambience responds to weather without changing fixed NPC home positions.
+	var rain_activity := weather_state == "RAIN" or weather_state == "STORM"
+	for npc in npcs:
+		if not is_instance_valid(npc):
+			continue
+		if npc.has_method("set_city_activity"):
+			npc.call("set_city_activity", rain_activity, world_event_state)
+
+
 func _update_world_event() -> void:
 	var event_elapsed := fposmod(world_time, WORLD_EVENT_CYCLE_SECONDS)
 	var event_index := int(floor(event_elapsed / WORLD_EVENT_PHASE_SECONDS))
@@ -1549,6 +1559,7 @@ func _process(delta: float) -> void:
 	for npc in npcs:
 		if is_instance_valid(npc):
 			npc.call("set_world_weather", weather_state)
+	_update_city_activity()
 	_update_day_night()
 
 	queue_redraw()

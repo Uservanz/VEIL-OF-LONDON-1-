@@ -195,6 +195,19 @@ func set_world_weather(new_weather: String) -> void:
     if new_weather in ["CLEAR", "FOG", "RAIN", "STORM"]:
         current_weather = new_weather
 
+func set_city_activity(is_raining: bool, event_state: String) -> void:
+    # Keep fixed story anchors intact; only adjust ambient civilian routine pacing.
+    if is_story_character:
+        return
+    if is_raining:
+        routine = "SEEKING_SHELTER"
+    elif event_state == "MARKET_GATHERING":
+        routine = "MARKET_GATHERING"
+    elif event_state == "GUARD_PATROL":
+        routine = "ALERT_PATROL" if is_guard else "NORMAL"
+    else:
+        routine = "NORMAL"
+
 
 func set_story_anchor_position(new_position: Vector2) -> void:
     if not is_fixed_story_anchor:

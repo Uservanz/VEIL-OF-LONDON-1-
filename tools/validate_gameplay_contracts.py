@@ -74,6 +74,8 @@ for marker, description in [
     ("func _update_day_night() -> void:", "day/night system"),
     ("const WEATHER_CYCLE_SECONDS := 900.0", "dynamic weather cycle"),
     ('npc.call("set_world_weather", weather_state)', "NPC weather propagation"),
+    ('_update_city_activity()', "city activity update"),
+    ('func _update_city_activity() -> void:', "weather-aware city activity"),
     ("func _update_weather() -> void:", "weather state updates"),
     ("const WORLD_EVENT_CYCLE_SECONDS := 960.0", "dynamic world event cycle"),
     ("const WORLD_EVENT_PHASE_SECONDS := 240.0", "world event phase duration"),
