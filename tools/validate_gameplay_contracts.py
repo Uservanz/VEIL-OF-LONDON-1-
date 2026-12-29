@@ -8,9 +8,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 WORLD_PATH = ROOT / "scripts" / "world_layout.gd"
 MAIN_PATH = ROOT / "scripts" / "main.gd"
+NPC_PATH = ROOT / "scripts" / "npc.gd"
 
 world = WORLD_PATH.read_text(encoding="utf-8")
 main = MAIN_PATH.read_text(encoding="utf-8")
+npc = NPC_PATH.read_text(encoding="utf-8")
 
 
 def require(condition: bool, message: str) -> None:
@@ -62,6 +64,15 @@ expected_villains = {
 require(expected_villains.issubset(set(ids)), "One or more of the six main villain anchors are missing.")
 
 for marker, description in [
+    ("func set_city_activity(is_raining: bool, event_state: String) -> void:", "NPC city activity handler"),
+    ("if is_fixed_story_anchor:", "fixed story anchor protection in city activity"),
+    ('"ALERT_PATROL" if occupation == "GUARD" else "NORMAL"', "occupation-aware guard patrol activity"),
+    ('if routine == "SEEKING_SHELTER":', "shelter routine behavior"),
+    ('if routine == "MARKET_GATHERING" or routine == "ALERT_PATROL":', "city event movement behavior"),
+]:
+    require(marker in npc, f"Core NPC activity contract is missing: {description}.")
+
+for marker, description in [
     ('const SAVE_PATH := "user://veil_of_london_save.cfg"', "save path"),
     ("func _load_game() -> void:", "load routine"),
     ("func _save_game() -> void:", "save routine"),
@@ -75,10 +86,6 @@ for marker, description in [
     ("const WEATHER_CYCLE_SECONDS := 900.0", "dynamic weather cycle"),
     ('npc.call("set_world_weather", weather_state)', "NPC weather propagation"),
     ('_update_city_activity()', "city activity update"),
-    ('if is_fixed_story_anchor:', "fixed story anchor protection in city activity"),
-    ('"ALERT_PATROL" if occupation == "GUARD" else "NORMAL"', "occupation-aware guard patrol activity"),
-    ('if routine == "SEEKING_SHELTER":', "shelter routine behavior"),
-    ('if routine == "MARKET_GATHERING" or routine == "ALERT_PATROL":', "city event movement behavior"),
     ('func _update_city_activity() -> void:', "weather-aware city activity"),
     ("func _update_weather() -> void:", "weather state updates"),
     ("const WORLD_EVENT_CYCLE_SECONDS := 960.0", "dynamic world event cycle"),
