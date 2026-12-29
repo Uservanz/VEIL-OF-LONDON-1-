@@ -179,7 +179,7 @@ func _build_world() -> void:
 	# The Pale Surgeon: Blackwell's medical quarter.
 	var npc_positions := [
 		Vector2(360, 500), Vector2(650, 600), Vector2(1080, 510), Vector2(1510, 600),
-		Vector2(5700, 600), Vector2(4200, 600), Vector2(1980, 600), Vector2(3400, 620),
+		Vector2(5700, 600), Vector2(4200, 600), Vector2(1980, 600), Vector2(3900, 620),
 		Vector2(4000, 500), Vector2(4450, 600), Vector2(4900, 500), Vector2(5550, 600),
 		Vector2(6100, 500), Vector2(6650, 600)
 	]
