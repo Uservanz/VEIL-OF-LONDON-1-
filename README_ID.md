@@ -9,7 +9,10 @@ Prototype awal game 2D side-scrolling supernatural, pixel-art-inspired, offline,
 - Tiga bentuk awal: Citizen, The Abyss, The Radiant.
 - POWER: efek kemampuan sederhana berdasarkan bentuk.
 - NPC dengan reaksi sederhana terhadap bentuk pemain.
-- Kota awal kecil dengan gedung, lampu gas, dan kabut.
+- Dunia luar diperluas menjadi beberapa distrik yang tersambung tanpa layar loading.
+- Distrik Old Market, East Docks, Blackwell Quarter, dan North Gate.
+- Interior rumah dipisahkan dari jalur kota agar eksplorasi tetap berkesinambungan.
+- Kota dengan gedung, lampu gas, NPC, dan kabut.
 - Tidak ada quest wajib.
 
 ## Cara menjalankan di PC
