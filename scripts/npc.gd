@@ -402,18 +402,18 @@ func _process(delta: float) -> void:
         var movement_phase := walk_clock * 8.0
         if talk_animation_time > 0.0:
             character_sprite.play("talk")
-            character_sprite.position = Vector2(0.0, -8.0 + sin(walk_clock * 13.0) * 1.5)
-            character_sprite.rotation = sin(walk_clock * 13.0) * 0.018
+            character_sprite.position = Vector2(0.0, -8.0 + roundf(sin(walk_clock * 13.0) * 1.0))
+            character_sprite.rotation = 0.0
         elif walking:
             character_sprite.play("walk")
             character_sprite.position = Vector2(
-                sin(movement_phase) * 1.2,
-                -8.0 + absf(sin(movement_phase)) * 1.4
+                roundf(sin(movement_phase) * 1.0),
+                -8.0 + roundf(absf(sin(movement_phase)) * 1.2)
             )
-            character_sprite.rotation = sin(movement_phase) * 0.025
+            character_sprite.rotation = 0.0
         else:
             character_sprite.play("idle")
-            character_sprite.position = Vector2(0.0, -8.0 + sin(walk_clock * 2.1) * 0.55)
+            character_sprite.position = Vector2(0.0, -8.0 + roundf(sin(walk_clock * 2.1) * 0.5))
             character_sprite.rotation = 0.0
         character_sprite.flip_h = wander_direction.x < 0.0
         if mood == "AFRAID":
