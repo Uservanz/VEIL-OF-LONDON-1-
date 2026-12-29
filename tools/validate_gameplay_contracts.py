@@ -119,6 +119,9 @@ for marker, description in [
     ('is_inside_interior = bool(config.get_value("session", "is_inside_interior", false))', "building interior state restore"),
     ('player.set_physics_process(false)', "player pause while restoring prison state"),
     ('"unique_story_character"', "unique story-character registry"),
+    ("func _update_district_location() -> void:", "live district tracking"),
+    ('district_label.text = "DISTRICT • " + current_district_name', "district HUD location display"),
+    ("_update_district_location()", "district tracking update loop"),
 ]:
     require(marker in main, f"Core gameplay contract is missing: {description}.")
 
