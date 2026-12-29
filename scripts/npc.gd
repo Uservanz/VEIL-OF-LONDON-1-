@@ -20,7 +20,8 @@ var crime_count := 0
 var talk_count := 0
 
 var home_x := 0.0
-var wander_direction := 1.0
+var home_position := Vector2.ZERO
+var wander_direction := Vector2.RIGHT
 var walk_clock := 0.0
 var routine_clock := 0.0
 
@@ -31,7 +32,7 @@ var is_interacting := false
 var clothes := Color(0.32, 0.25, 0.22)
 var character_sprite: AnimatedSprite2D
 
-var escape_direction := 1.0
+var escape_direction := Vector2.RIGHT
 var escape_time := 0.0
 
 # GUARD SYSTEM
@@ -108,6 +109,7 @@ var dialogues := {
 
 func _ready() -> void:
     home_x = position.x
+    home_position = position
     randomize()
     set_personality()
     _create_character_sprite()
@@ -170,10 +172,10 @@ func react_to_action(action: String) -> void:
             if occupation != "GUARD" and not has_reported_crime:
                 report_timer = report_delay
 
-            escape_direction = signf(global_position.x - home_x)
+            escape_direction = (global_position - home_position).normalized()
 
-            if escape_direction == 0.0:
-                escape_direction = 1.0
+            if escape_direction == Vector2.ZERO:
+                escape_direction = Vector2.RIGHT
 
             escape_time = 3.0
 
@@ -300,11 +302,8 @@ func update_guard(delta: float) -> void:
         return
 
     if distance > 38.0:
-        var direction := signf(
-            guard_target.global_position.x - global_position.x
-        )
-
-        position.x += direction * guard_speed * delta
+        var direction := (guard_target.global_position - global_position).normalized()
+        position += direction * guard_speed * delta
 
 
 func _process(delta: float) -> void:
@@ -327,7 +326,7 @@ func _process(delta: float) -> void:
         escape_time -= delta
 
         if not is_interacting:
-            position.x += escape_direction * movement_speed * 2.0 * delta
+            position += escape_direction * movement_speed * 2.0 * delta
 
     elif not is_interacting:
         update_routine(delta)
@@ -335,7 +334,7 @@ func _process(delta: float) -> void:
     if character_sprite != null:
         var walking := guard_alerted or escape_time > 0.0 or routine == "WALKING"
         character_sprite.play("walk" if walking else "idle")
-        character_sprite.flip_h = wander_direction < 0.0
+        character_sprite.flip_h = wander_direction.x < 0.0
         if mood == "AFRAID":
             character_sprite.modulate = Color(1.0, 0.78, 0.78)
         elif mood == "FRIENDLY":
@@ -359,16 +358,16 @@ func update_routine(delta: float) -> void:
                 routine = "WORKING"
 
     if routine == "WALKING":
-        position.x += wander_direction * movement_speed * delta
+        position += wander_direction * movement_speed * delta
 
-        if absf(position.x - home_x) >= 65.0:
-            wander_direction *= -1.0
+        if position.distance_to(home_position) >= 65.0:
+            wander_direction = (home_position - position).normalized()
 
 
 func _create_character_sprite() -> void:
     character_sprite = AnimatedSprite2D.new()
     character_sprite.name = "CharacterSprite"
-    character_sprite.position = Vector2(0, -45)
+    character_sprite.position = Vector2(0, -8)
     character_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     add_child(character_sprite)
     _refresh_character_frames()
