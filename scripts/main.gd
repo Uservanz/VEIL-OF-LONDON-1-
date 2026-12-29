@@ -75,6 +75,10 @@ func _update_day_night() -> void:
 	var hour := int(floor(clock_minutes / 60.0))
 	var minute := int(floor(fposmod(clock_minutes, 60.0)))
 	var is_day := cycle_elapsed < DAY_DURATION_SECONDS
+	var city_hour := float(hour) + float(minute) / 60.0
+	for npc in npcs:
+		if is_instance_valid(npc) and npc.has_method("set_city_time"):
+			npc.call("set_city_time", city_hour, is_day)
 
 	if cycle_elapsed < DAY_DURATION_SECONDS - LIGHT_TRANSITION_SECONDS:
 		night_strength = 0.0
@@ -1559,8 +1563,8 @@ func _process(delta: float) -> void:
 	for npc in npcs:
 		if is_instance_valid(npc):
 			npc.call("set_world_weather", weather_state)
-	_update_city_activity()
 	_update_day_night()
+	_update_city_activity()
 
 	queue_redraw()
 

@@ -64,7 +64,10 @@ expected_villains = {
 require(expected_villains.issubset(set(ids)), "One or more of the six main villain anchors are missing.")
 
 for marker, description in [
+    ("func set_city_time(hour: float, is_day: bool) -> void:", "occupation-based NPC day/night schedule"),
+    ('next_routine = "WORKING" if is_day else "ALERT_PATROL"', "night guard patrol schedule"),
     ("func set_city_activity(is_raining: bool, event_state: String) -> void:", "NPC city activity handler"),
+    ("routine = scheduled_routine", "return to occupation schedule after city events"),
     ("if is_fixed_story_anchor:", "fixed story anchor protection in city activity"),
     ('"ALERT_PATROL" if occupation == "GUARD" else "NORMAL"', "occupation-aware guard patrol activity"),
     ('if routine == "SEEKING_SHELTER":', "shelter routine behavior"),

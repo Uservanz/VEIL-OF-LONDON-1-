@@ -28,6 +28,7 @@ var routine_clock := 0.0
 
 var movement_speed := 12.0
 var routine := "WORKING"
+var scheduled_routine := "WORKING"
 var current_weather := "CLEAR"
 var is_interacting := false
 var talk_animation_time := 0.0
@@ -195,6 +196,27 @@ func set_world_weather(new_weather: String) -> void:
     if new_weather in ["CLEAR", "FOG", "RAIN", "STORM"]:
         current_weather = new_weather
 
+func set_city_time(hour: float, is_day: bool) -> void:
+    if is_fixed_story_anchor:
+        return
+    var next_routine := "RESTING"
+    match occupation:
+        "GUARD":
+            next_routine = "WORKING" if is_day else "ALERT_PATROL"
+        "MERCHANT":
+            next_routine = "WORKING" if hour >= 7.0 and hour < 20.0 else "RESTING"
+        "DOCTOR":
+            next_routine = "WORKING" if hour >= 6.0 and hour < 22.0 else "RESTING"
+        "NOBLE":
+            next_routine = "RESTING" if hour >= 23.0 or hour < 7.0 else "WALKING"
+        _:
+            next_routine = "WORKING" if hour >= 7.0 and hour < 19.0 else "RESTING"
+    if next_routine != scheduled_routine:
+        scheduled_routine = next_routine
+        routine_clock = 0.0
+        routine = scheduled_routine
+
+
 func set_city_activity(is_raining: bool, event_state: String) -> void:
     # Fixed story anchors never enter ambient civilian routines.
     if is_fixed_story_anchor:
@@ -204,9 +226,9 @@ func set_city_activity(is_raining: bool, event_state: String) -> void:
     elif event_state == "MARKET_GATHERING":
         routine = "MARKET_GATHERING"
     elif event_state == "GUARD_PATROL":
-        routine = "ALERT_PATROL" if occupation == "GUARD" else "NORMAL"
+        routine = "ALERT_PATROL" if occupation == "GUARD" else scheduled_routine
     else:
-        routine = "NORMAL"
+        routine = scheduled_routine
 
 
 func set_story_anchor_position(new_position: Vector2) -> void:
