@@ -203,9 +203,10 @@ func _spawn_unique_npc(character_name: String, occupation: String, spawn_positio
 	npc.set_script(NPCScript)
 	npc.set_meta("unique_character_id", character_name)
 	npc.add_to_group("unique_story_character")
-	add_child(npc)
+	# Set identity before add_child so _ready() sees the correct character data.
 	npc.set("npc_name", character_name)
 	npc.call("set_occupation", occupation)
+	add_child(npc)
 	npc.connect("dialogue_requested", _on_npc_dialogue)
 	npc.connect("crime_reported", _on_citizen_crime_reported)
 	npc.connect("special_interaction", _on_special_interaction)
