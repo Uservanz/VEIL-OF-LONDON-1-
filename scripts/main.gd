@@ -925,7 +925,15 @@ func _build_hud() -> void:
 
 	joystick = VirtualJoystick.new()
 	joystick.name = "MovementJoystick"
-	joystick.position = Vector2(28, 326)
+	# Pin the movement stick to the bottom-left safe area on different screen sizes.
+	joystick.anchor_left = 0.0
+	joystick.anchor_right = 0.0
+	joystick.anchor_top = 1.0
+	joystick.anchor_bottom = 1.0
+	joystick.offset_left = 28.0
+	joystick.offset_top = -214.0
+	joystick.offset_right = 212.0
+	joystick.offset_bottom = -30.0
 	root.add_child(joystick)
 
 	var power := _make_button(root, "POWER", Vector2(826, 426), Vector2(112, 66))
@@ -954,8 +962,16 @@ func _build_hud() -> void:
 func _make_button(parent: Node, label_text: String, pos: Vector2, button_size: Vector2) -> Button:
 	var button := Button.new()
 	button.text = label_text
-	button.position = pos
-	button.size = button_size
+	# Button offsets are measured from the reference 960x540 viewport but anchored
+	# to the bottom-right, keeping the control cluster attached on other displays.
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = pos.x - 960.0
+	button.offset_top = pos.y - 540.0
+	button.offset_right = pos.x - 960.0 + button_size.x
+	button.offset_bottom = pos.y - 540.0 + button_size.y
 	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", Color("#F0E5D2"))
 	var button_style := StyleBoxFlat.new()
