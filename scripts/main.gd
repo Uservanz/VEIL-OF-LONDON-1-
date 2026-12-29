@@ -54,7 +54,59 @@ class VirtualJoystick extends Control:
 		direction_changed.emit(direction)
 		queue_redraw()
 
-	func _draw() -> void:
+	func _update_day_night() -> void:
+	var cycle_elapsed := fposmod(world_time + DAY_START_OFFSET_SECONDS, DAY_CYCLE_SECONDS)
+	var clock_minutes: float
+
+	if cycle_elapsed < DAY_DURATION_SECONDS:
+		clock_minutes = float(DAY_START_MINUTES) + (cycle_elapsed / DAY_DURATION_SECONDS) * 720.0
+	else:
+		clock_minutes = float(DAY_END_MINUTES) + ((cycle_elapsed - DAY_DURATION_SECONDS) / NIGHT_DURATION_SECONDS) * 720.0
+
+	clock_minutes = fposmod(clock_minutes, 1440.0)
+	var hour := int(floor(clock_minutes / 60.0))
+	var minute := int(floor(fposmod(clock_minutes, 60.0)))
+	var is_day := cycle_elapsed < DAY_DURATION_SECONDS
+
+	if cycle_elapsed < DAY_DURATION_SECONDS - LIGHT_TRANSITION_SECONDS:
+		night_strength = 0.0
+	elif cycle_elapsed < DAY_DURATION_SECONDS:
+		night_strength = smoothstep(
+			DAY_DURATION_SECONDS - LIGHT_TRANSITION_SECONDS,
+			DAY_DURATION_SECONDS,
+			cycle_elapsed
+		)
+	elif cycle_elapsed < DAY_DURATION_SECONDS + LIGHT_TRANSITION_SECONDS:
+		night_strength = 1.0
+	elif cycle_elapsed > DAY_CYCLE_SECONDS - LIGHT_TRANSITION_SECONDS:
+		night_strength = 1.0 - smoothstep(
+			DAY_CYCLE_SECONDS - LIGHT_TRANSITION_SECONDS,
+			DAY_CYCLE_SECONDS,
+			cycle_elapsed
+		)
+	else:
+		night_strength = 1.0
+
+	if is_instance_valid(world_modulate):
+		world_modulate.color = Color.WHITE.lerp(Color(0.58, 0.64, 0.78), night_strength)
+
+	var period := "DAY"
+	if hour >= 17 and hour < 19:
+		period = "DUSK" if hour < 18 else "NIGHT"
+	elif hour >= 5 and hour < 7:
+		period = "DAWN" if hour < 6 else "DAY"
+	elif not is_day:
+		period = "NIGHT"
+
+	var clock_text := "%02d:%02d" % [hour, minute]
+	day_label.text = "%s • %s • LONDON, 1888" % [period, clock_text]
+	day_label.add_theme_color_override(
+		"font_color",
+		Color("#E9C27C").lerp(Color("#AFC3E0"), night_strength)
+	)
+
+
+func _draw() -> void:
 		draw_circle(center, radius + 8.0, Color(0.025, 0.035, 0.055, 0.78))
 		draw_arc(center, radius + 7.0, 0.0, TAU, 48, Color("#8D7657"), 3.0, false)
 		draw_circle(center, radius - 5.0, Color(0.11, 0.13, 0.18, 0.72))
@@ -87,6 +139,18 @@ var building_interior := false
 
 var world_time := 0.0
 var notice_time := 6.0
+
+# A complete in-game day lasts 20 real minutes:
+# 06:00-18:00 daylight (12 minutes), 18:00-06:00 night (8 minutes).
+const DAY_DURATION_SECONDS := 720.0
+const NIGHT_DURATION_SECONDS := 480.0
+const DAY_CYCLE_SECONDS := DAY_DURATION_SECONDS + NIGHT_DURATION_SECONDS
+const DAY_START_MINUTES := 6 * 60
+const DAY_END_MINUTES := 18 * 60
+const DAY_START_OFFSET_SECONDS := 120.0 # Begin at 08:00.
+const LIGHT_TRANSITION_SECONDS := 60.0
+var night_strength := 0.0
+var world_modulate: CanvasModulate
 
 var status := "CITIZEN"
 var reputation := 0
@@ -128,6 +192,10 @@ func _ready() -> void:
 	# Build the HUD first so a later world-startup error cannot leave a blank screen.
 	_build_hud()
 	_build_background()
+	world_modulate = CanvasModulate.new()
+	world_modulate.name = "DayNightWorldLighting"
+	world_modulate.color = Color.WHITE
+	add_child(world_modulate)
 	_build_world()
 	_build_jail()
 	_build_interior()
@@ -765,7 +833,7 @@ func _build_hud() -> void:
 	arrest_label.add_theme_color_override("font_color", Color("#D5D2CE"))
 	col.add_child(arrest_label)
 	day_label = Label.new()
-	day_label.text = "NIGHTFALL  /  LONDON 1888"
+	day_label.text = "DAY • 08:00 • LONDON 1888"
 	day_label.add_theme_color_override("font_color", Color("#9DA8B7"))
 	day_label.add_theme_font_size_override("font_size", 11)
 	col.add_child(day_label)
@@ -1236,10 +1304,7 @@ func _process(delta: float) -> void:
 	elif not is_arrested:
 		hud_label.text = "Explore freely • HELP citizens • TALK to meet people"
 
-	if sin(world_time * 0.08) >= 0.2:
-		day_label.text = "LATE EVENING • LONDON, 1888"
-	else:
-		day_label.text = "NIGHTFALL • LONDON, 1888"
+	_update_day_night()
 
 	queue_redraw()
 
@@ -1259,17 +1324,19 @@ func _draw() -> void:
 	for i in range(lamp_positions.size()):
 		var lamp := lamp_positions[i]
 		var flicker := 0.85 + sin(world_time * 8.0 + i) * 0.08
+		var outer_glow := 0.055 + night_strength * 0.17
+		var inner_glow := 0.08 + night_strength * 0.24
 
 		draw_circle(
 			lamp + Vector2(0, -35),
 			31.0 * flicker,
-			Color(1.0, 0.65, 0.25, 0.07)
+			Color(1.0, 0.65, 0.25, outer_glow)
 		)
 
 		draw_circle(
 			lamp + Vector2(0, -35),
 			15.0 * flicker,
-			Color(1.0, 0.72, 0.38, 0.10)
+			Color(1.0, 0.72, 0.38, inner_glow)
 		)
 
 	for i in range(220):
