@@ -333,7 +333,6 @@ func _build_world() -> void:
 
 	# A continuous outer boundary keeps the player inside the explorable city.
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 12), Vector2(WORLD_WIDTH, 24))
-	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 1788), Vector2(WORLD_WIDTH, 24))
 	_add_world_boundary(Vector2(WORLD_WIDTH * 0.5, 2588), Vector2(WORLD_WIDTH, 24))
 	_add_world_boundary(Vector2(12, 1300), Vector2(24, 2600))
 	_add_world_boundary(Vector2(WORLD_WIDTH - 12, 1300), Vector2(24, 2600))
