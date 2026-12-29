@@ -235,8 +235,9 @@ func react_to_action(action: String) -> void:
             if occupation != "GUARD" and not has_reported_crime:
                 report_timer = report_delay
 
-            # Story characters remain at their authored locations until a scripted story event moves them.
-            if not special_dialogues.has(npc_name):
+            # Authored story characters never use civilian flee behavior.
+            # A future story sequence must move them explicitly through a dedicated event.
+            if not is_fixed_story_anchor:
                 escape_direction = (global_position - home_position).normalized()
 
                 if escape_direction == Vector2.ZERO:
@@ -385,14 +386,15 @@ func _process(delta: float) -> void:
         if report_timer <= 0.0:
             report_crime()
 
-    # Named story characters remain at their authored anchors unless a dedicated
-    # story sequence explicitly moves them. Citizen/guard reactions must not drift them.
-    if special_dialogues.has(npc_name):
+    # Every canonical story/villain anchor is immovable by civilian AI.
+    # Only a dedicated scripted story event may change its position.
+    if is_fixed_story_anchor:
         guard_alerted = false
         guard_target = null
         guard_alert_time = 0.0
         escape_time = 0.0
         routine = "RESTING"
+        position = home_position
     elif guard_alerted:
         update_guard(delta)
 
