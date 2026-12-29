@@ -48,6 +48,10 @@ jobs:
 
           echo "Project files OK."
 
+      - name: Validate character atlas structure
+        run: |
+          python3 tools/validate_character_assets.py
+
       - name: Enable Android texture compression
         run: |
           python3 - <<'PY'
