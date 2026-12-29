@@ -249,6 +249,24 @@ func _load_game() -> void:
 			if clue is String and not discovered_clues.has(clue):
 				discovered_clues.append(clue)
 
+	var saved_npc_memory: Variant = config.get_value("progress", "npc_memory", {})
+	if saved_npc_memory is Dictionary:
+		for npc in npcs:
+			if not is_instance_valid(npc):
+				continue
+			var character_id := str(npc.get_meta("unique_character_id", npc.name))
+			var memory: Variant = saved_npc_memory.get(character_id, {})
+			if not memory is Dictionary:
+				continue
+			npc.set("trust", clampf(float(memory.get("trust", 0.0)), 0.0, 100.0))
+			npc.set("fear", clampf(float(memory.get("fear", 0.0)), 0.0, 100.0))
+			npc.set("help_count", maxi(0, int(memory.get("help_count", 0))))
+			npc.set("crime_count", maxi(0, int(memory.get("crime_count", 0))))
+			npc.set("talk_count", maxi(0, int(memory.get("talk_count", 0))))
+			npc.set("has_seen_crime", bool(memory.get("has_seen_crime", false)))
+			npc.set("has_reported_crime", bool(memory.get("has_reported_crime", false)))
+			npc.call("update_mood")
+
 	wanted_score = clampi(int(config.get_value("world", "wanted_score", 0)), 0, 100)
 	_update_wanted_level()
 	status_label.text = "IDENTITY: " + status
@@ -267,6 +285,21 @@ func _save_game() -> void:
 	config.set_value("player", "form", str(player.get("form")))
 	config.set_value("player", "reputation", int(player.get("reputation_score")))
 	config.set_value("progress", "clues", discovered_clues)
+	var npc_memory: Dictionary = {}
+	for npc in npcs:
+		if not is_instance_valid(npc):
+			continue
+		var character_id := str(npc.get_meta("unique_character_id", npc.name))
+		npc_memory[character_id] = {
+			"trust": float(npc.get("trust")),
+			"fear": float(npc.get("fear")),
+			"help_count": int(npc.get("help_count")),
+			"crime_count": int(npc.get("crime_count")),
+			"talk_count": int(npc.get("talk_count")),
+			"has_seen_crime": bool(npc.get("has_seen_crime")),
+			"has_reported_crime": bool(npc.get("has_reported_crime"))
+		}
+	config.set_value("progress", "npc_memory", npc_memory)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Could not save VEIL OF LONDON progress: " + str(error))
