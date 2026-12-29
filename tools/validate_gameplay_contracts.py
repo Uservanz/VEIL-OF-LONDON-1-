@@ -120,6 +120,13 @@ for marker, description in [
     ('player.set_physics_process(false)', "player pause while restoring prison state"),
     ('"unique_story_character"', "unique story-character registry"),
     ("func _update_district_location() -> void:", "live district tracking"),
+    ("class WorldMapPanel extends Control:", "interactive district map panel"),
+    ('world_map.district_data = WorldLayout.DISTRICTS', "map uses canonical district registry"),
+    ('world_map.close_requested.connect(_toggle_world_map)', "touch-to-close map overlay"),
+    ('world_map.set_player_position(player.global_position)', "live player position on city map"),
+    ('map_button.pressed.connect(_toggle_world_map)', "map HUD toggle"),
+    ('"LONDON 1888  /  CITY MAP"', "city map title and orientation"),
+
     ('district_label.text = "DISTRICT • " + current_district_name', "district HUD location display"),
     ("_update_district_location()", "district tracking update loop"),
 ]:
