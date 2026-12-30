@@ -90,3 +90,7 @@ Every named row has a fixed visual identity. Do not recolour, substitute, or reu
 | 20 | Jonas Reed | short grey hair; plain watchman's greatcoat; lantern hook and scarf; palette #34343c / #5c5962 / #b39b83 |
 
 This pass replaces the previously over-reused generic human silhouette with per-row silhouettes, headwear, hair, coat shapes, and signature props. It is still a 96px gameplay sprite scale, not the large portrait scale shown in the concept sheet. Visual approval requires in-engine Android review.
+
+
+## Player anatomy and action readability — December 30 review
+The player atlas must contain exactly one left arm and one right arm in every frame. Avoid separate shoulder silhouettes that read as an additional pair of limbs. Action poses may rotate or extend the same two arms; they must never introduce extra hands. The runtime player sprite uses a modest 1.22 scale baseline for legibility, with action-specific scaling layered on top. NPC sprites use a restrained 1.14 scale baseline. Keep the feet grounded and ensure action effects are separate from the character silhouette.

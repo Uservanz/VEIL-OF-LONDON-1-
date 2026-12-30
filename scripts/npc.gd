@@ -597,6 +597,7 @@ func _create_character_sprite() -> void:
     character_sprite = AnimatedSprite2D.new()
     character_sprite.name = "CharacterSprite"
     character_sprite.position = Vector2(0, -8)
+    character_sprite.scale = Vector2(1.14, 1.14)
     character_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
     add_child(character_sprite)
     _refresh_character_frames()

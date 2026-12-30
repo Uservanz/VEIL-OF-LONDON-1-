@@ -90,6 +90,17 @@ def main() -> None:
 
         print(f"OK {filename}: {columns}x{rows} frames, {CELL}x{CELL} each")
 
+    # The player atlas previously had a second pair of shoulder polygons layered over the arm sleeves.
+    # Keep one readable arm silhouette per side to prevent a four-arm appearance during action frames.
+    player_atlas_text = Path("assets/characters/player_gothic_atlas.svg").read_text(encoding="utf-8")
+    forbidden_arm_overlays = (
+        'points="31,43 39,40 44,47 39,55 34,52"',
+        'points="56,40 64,43 62,54 57,55 53,47"',
+    )
+    for overlay in forbidden_arm_overlays:
+        if overlay in player_atlas_text:
+            fail("player_gothic_atlas.svg: duplicate shoulder/arm overlay creates extra arms")
+
     # Identity rows must contain six separate frame groups and non-identical frame markup.
     special_path = Path("assets/characters/special_atlas.svg")
     special_root = ET.parse(special_path).getroot()
