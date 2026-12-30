@@ -53,3 +53,10 @@ Grid: 4 columns × 8 rows; each cell 96×96. Columns are animation frames; each 
 
 ## Honest status
 The named-character and civilian atlases are foundations, not a finished art pack. The new creature/effect atlas is a first library for monsters and supernatural effects, not the complete final roster. Other named human NPCs still need dedicated authored rows. The current sheets need in-game visual review. Do not call the entire character art set complete until implemented and reviewed.
+
+
+## Pixel-art replacement batch
+- Generic NPC atlas: 4 occupation silhouettes, 6 frame cells each, 96x96 per frame.
+- Special character atlas: 21 named identities, 6 frame cells each, 96x96 per frame.
+- All characters use crisp-edged limited palettes, dark silhouette outlines, Victorian clothing layers, restrained brass highlights, and consistent adult proportions.
+- This is a first unified replacement pass; verify every character in Godot and continue refining individual faces, accessories, and animation poses after in-game screenshots.
