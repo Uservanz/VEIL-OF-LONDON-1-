@@ -90,6 +90,17 @@ def main() -> None:
 
         print(f"OK {filename}: {columns}x{rows} frames, {CELL}x{CELL} each")
 
+    # Identity rows must contain six separate frame groups and non-identical frame markup.
+    special_path = Path("assets/characters/special_atlas.svg")
+    special_root = ET.parse(special_path).getroot()
+    groups = [child for child in list(special_root) if child.tag.rsplit("}", 1)[-1] == "g"]
+    for row in range(21):
+        row_groups = groups[row * 6:(row + 1) * 6]
+        if len(row_groups) != 6:
+            fail(f"special_atlas.svg: row {row} does not contain six frames")
+        if len({ET.tostring(group, encoding="unicode") for group in row_groups}) < 2:
+            fail(f"special_atlas.svg: row {row} has no frame-to-frame pose variation")
+
     print("All canonical character atlases passed structural validation.")
 
 
