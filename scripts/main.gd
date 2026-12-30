@@ -790,6 +790,30 @@ func _add_topdown_building(pos: Vector2, size: Vector2, trim: Color) -> void:
 	_add_rect(pos + Vector2(size.x - 48, 24), Vector2(18, 16), Color("#10131C"))
 	_add_rect(pos + Vector2(size.x - 46, 26), Vector2(14, 12), trim)
 
+	# Layered Victorian facade: stone cornice, tall sash windows, sill shadows,
+	# ironwork details and a chimney cap. All pieces stay within the building footprint.
+	_add_rect(pos + Vector2(8, 8), Vector2(size.x - 16, 7), Color("#5B5050"))
+	_add_rect(pos + Vector2(12, 16), Vector2(size.x - 24, 3), Color("#93806A"))
+	_add_rect(pos + Vector2(10, size.y - 18), Vector2(size.x - 20, 5), Color("#0D1119"))
+	var window_count := maxi(2, int(size.x / 72.0))
+	var window_gap := (size.x - 42.0) / float(window_count)
+	for window_index in range(window_count):
+		var window_x := 21.0 + float(window_index) * window_gap
+		var window_width := minf(30.0, window_gap - 10.0)
+		var window_y := 58.0 if window_index % 2 == 0 else 91.0
+		if window_y + 48.0 < size.y - 38.0:
+			_add_rect(pos + Vector2(window_x, window_y), Vector2(window_width, 48), Color("#0B1420"))
+			_add_rect(pos + Vector2(window_x + 3.0, window_y + 3.0), Vector2(window_width - 6.0, 42), Color("#9B7551", 0.28))
+			_add_rect(pos + Vector2(window_x + window_width * 0.5 - 1.0, window_y), Vector2(2, 48), Color("#806A58"))
+			_add_rect(pos + Vector2(window_x, window_y + 23.0), Vector2(window_width, 2), Color("#806A58"))
+			_add_rect(pos + Vector2(window_x - 3.0, window_y + 46.0), Vector2(window_width + 6.0, 4), Color("#79634F"))
+	# Corner quoins and roofline shadow make each block read as masonry, not a flat slab.
+	for corner_y in range(34, int(size.y) - 28, 24):
+		_add_rect(pos + Vector2(9, corner_y), Vector2(5, 12), Color("#6B5B55"))
+		_add_rect(pos + Vector2(size.x - 14, corner_y), Vector2(5, 12), Color("#6B5B55"))
+	_add_rect(pos + Vector2(18, 4), Vector2(38, 10), Color("#3A3034"))
+	_add_rect(pos + Vector2(21, 1), Vector2(32, 5), Color("#76604D"))
+
 
 func _add_topdown_district(pos: Vector2, district_name: String) -> void:
 	_add_rect(pos, Vector2(260, 34), Color("#211C26"))
