@@ -321,41 +321,39 @@ func _create_character_frames() -> SpriteFrames:
 	frames.add_animation("idle")
 	frames.set_animation_loop("idle", true)
 	frames.set_animation_speed("idle", 4.0)
-	frames.add_frame("idle", _atlas_frame(atlas, 0, 0))
-	frames.add_frame("idle", _atlas_frame(atlas, 0, 0))
+	for frame_index in [0, 1, 2, 1]:
+		frames.add_frame("idle", _atlas_frame(atlas, frame_index, 0))
 
 	frames.add_animation("walk")
 	frames.set_animation_loop("walk", true)
-	frames.set_animation_speed("walk", 10.0)
-	for frame_index in range(1, 6):
-		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("walk", 9.0)
+	for frame_index in range(6):
+		frames.add_frame("walk", _atlas_frame(atlas, frame_index, 1))
 
 	frames.add_animation("run")
 	frames.set_animation_loop("run", true)
-	frames.set_animation_speed("run", 14.0)
-	for frame_index in [1, 2, 3, 4, 5, 4, 3, 2]:
-		frames.add_frame("run", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("run", 13.0)
+	for frame_index in [0, 1, 2, 3, 4, 5, 4, 3]:
+		frames.add_frame("run", _atlas_frame(atlas, frame_index, 2))
 
-	# Temporary action clips reuse locomotion poses until dedicated action artwork is authored.
 	frames.add_animation("jump")
 	frames.set_animation_loop("jump", false)
-	frames.set_animation_speed("jump", 8.0)
-	for frame_index in [2, 3, 4, 3]:
-		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("jump", 10.0)
+	for frame_index in range(6):
+		frames.add_frame("jump", _atlas_frame(atlas, frame_index, 3))
 
 	frames.add_animation("attack")
 	frames.set_animation_loop("attack", false)
-	frames.set_animation_speed("attack", 14.0)
-	for frame_index in [1, 3, 5, 4]:
-		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 0))
+	frames.set_animation_speed("attack", 12.0)
+	for frame_index in range(6):
+		frames.add_frame("attack", _atlas_frame(atlas, frame_index, 4))
 
 	frames.add_animation("talk")
 	frames.set_animation_loop("talk", true)
 	frames.set_animation_speed("talk", 4.0)
-	for frame_index in [0, 1, 0, 2]:
-		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 0))
+	for frame_index in [0, 1, 2, 3, 4, 5]:
+		frames.add_frame("talk", _atlas_frame(atlas, frame_index, 5))
 	return frames
-
 
 func _atlas_frame(atlas: Texture2D, column: int, row: int) -> AtlasTexture:
 	var frame := AtlasTexture.new()
