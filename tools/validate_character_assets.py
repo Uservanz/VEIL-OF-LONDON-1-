@@ -90,6 +90,14 @@ def main() -> None:
 
         print(f"OK {filename}: {columns}x{rows} frames, {CELL}x{CELL} each")
 
+    # Protagonist gameplay atlas must retain its distinct black hair, crimson lining and Victorian coat palette.
+    player_svg = Path("assets/characters/player_gothic_atlas.svg").read_text(encoding="utf-8")
+    if player_svg.count('<g transform="translate(') != 36:
+        fail("player_gothic_atlas.svg: expected 36 canonical animation frames")
+    for token in ('#11121b', '#42232f', '#c99b83', '#c1a16d'):
+        if token not in player_svg:
+            fail(f"player_gothic_atlas.svg: missing protagonist identity detail {token}")
+
     # The player atlas previously had a second pair of shoulder polygons layered over the arm sleeves.
     # Keep one readable arm silhouette per side to prevent a four-arm appearance during action frames.
     player_atlas_text = Path("assets/characters/player_gothic_atlas.svg").read_text(encoding="utf-8")

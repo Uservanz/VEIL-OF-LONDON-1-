@@ -94,3 +94,7 @@ This pass replaces the previously over-reused generic human silhouette with per-
 
 ## Player anatomy and action readability — December 30 review
 The player atlas must contain exactly one left arm and one right arm in every frame. Avoid separate shoulder silhouettes that read as an additional pair of limbs. Action poses may rotate or extend the same two arms; they must never introduce extra hands. The runtime player sprite uses a modest 1.22 scale baseline for legibility, with action-specific scaling layered on top. NPC sprites use a restrained 1.14 scale baseline. Keep the feet grounded and ensure action effects are separate from the character silhouette.
+
+
+## Canonical protagonist gameplay sprite — reference conversion
+The protagonist gameplay atlas is redrawn as a consistent black-haired Victorian outcast with layered dark hair, pale face, high black collar, fitted dark coat, muted crimson lining, silver seam details, waist belt and dark boots. The six rows map to idle, walk, run, jump, attack and talk. Action poses move the existing two arms only; no duplicate hands or extra shoulder silhouettes are permitted. This is a 96×96 gameplay adaptation of the user's supplied character sheet.
