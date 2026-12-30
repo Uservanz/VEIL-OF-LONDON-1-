@@ -316,7 +316,7 @@ func _check_npcs() -> void:
 
 func _create_character_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	var atlas := load("res://assets/characters/player_outcast.svg") as Texture2D
+	var atlas := load("res://assets/characters/player_gothic_atlas.svg") as Texture2D
 
 	frames.add_animation("idle")
 	frames.set_animation_loop("idle", true)

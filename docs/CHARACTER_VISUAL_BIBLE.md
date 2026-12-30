@@ -15,6 +15,11 @@ Rows 0–20, six 96×96 cells per row:
 0 Alistair Crowe; 1 Lady Eleanor; 2 The Hollow King; 3 The Red Veil; 4 The Pale Surgeon; 5 The Crimson Oath; 6 The Fallen Noble; 7 The White Reaper; 8 The Masked; 9 The Mechanist; 10 The Fallen Angel; 11 Arthur Whitmore; 12 Edmund Graves; 13 Isabel Moore; 14 Henry Doyle; 15 William Ashford; 16 Martha Bell; 17 Clara Whitlock; 18 Thomas Blackwood; 19 Samuel Finch; 20 Jonas Reed.
 The six villains remain distinct from the other story anchors. Never reuse or recolour another named character as a substitute.
 
+## Player character — player_gothic_atlas.svg
+- Runtime player currently loads this 6×6 atlas, using row 0 for the active movement/action clips.
+- The legacy `player_outcast.svg` is retained for compatibility/inspection but is no longer the runtime player source.
+- Dedicated animation rows and Android visual approval remain outstanding.
+
 ## Ordinary human NPC archetypes — npc_gothic_atlas.svg
 Rows are stable occupation archetypes: 0 worker/citizen, 1 merchant/noble, 2 guard, 3 doctor. Future variants must retain mature proportions, Victorian clothing logic and palette discipline. Named story NPCs must never be replaced by random citizens.
 
