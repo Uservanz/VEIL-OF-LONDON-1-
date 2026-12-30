@@ -725,7 +725,7 @@ func _add_street_details() -> void:
 		_add_rect(Vector2(0, road_y + 82.0), Vector2(WORLD_WIDTH, 2), Color("#22232B"), -9)
 		for i in range(0, 150):
 			var cobble_x := float(i) * 81.0 + float((i * 17) % 19)
-			var cobble_y := road_y + 12.0 + float((i * 29) % 98)
+			var cobble_y: float = float(road_y) + 12.0 + float((i * 29) % 98)
 			var cobble_width := 13.0 + float(i % 4) * 3.0
 			_add_rect(Vector2(cobble_x, cobble_y), Vector2(cobble_width, 3), Color("#393741"), -9)
 			_add_rect(Vector2(cobble_x + 3.0, cobble_y + 4.0), Vector2(cobble_width - 5.0, 2), Color("#242630"), -9)
