@@ -459,13 +459,13 @@ func _build_world() -> void:
 	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, WORLD_HEIGHT), Color("#171923"))
 	_add_rect(Vector2(0, 0), Vector2(WORLD_WIDTH, WORLD_HEIGHT), Color("#1B2028"))
 
-	# Main east-west boulevard and secondary lanes.
-	_add_rect(Vector2(0, 380), Vector2(WORLD_WIDTH, 170), Color("#34313A"))
-	_add_rect(Vector2(0, 435), Vector2(WORLD_WIDTH, 5), Color("#74614E"))
-	_add_rect(Vector2(0, 490), Vector2(WORLD_WIDTH, 4), Color("#74614E"))
-	_add_rect(Vector2(0, 1030), Vector2(WORLD_WIDTH, 125), Color("#302E38"))
-	_add_rect(Vector2(0, 1580), Vector2(WORLD_WIDTH, 132), Color("#302E38"))
-	_add_rect(Vector2(0, 2140), Vector2(WORLD_WIDTH, 132), Color("#302E38"))
+	# Victorian streets: worn charcoal cobbles, narrow stone gutters, no modern lane paint.
+	_add_rect(Vector2(0, 380), Vector2(WORLD_WIDTH, 170), Color("#292832"))
+	_add_rect(Vector2(0, 435), Vector2(WORLD_WIDTH, 5), Color("#514B4A"))
+	_add_rect(Vector2(0, 490), Vector2(WORLD_WIDTH, 4), Color("#514B4A"))
+	_add_rect(Vector2(0, 1030), Vector2(WORLD_WIDTH, 125), Color("#292832"))
+	_add_rect(Vector2(0, 1580), Vector2(WORLD_WIDTH, 132), Color("#292832"))
+	_add_rect(Vector2(0, 2140), Vector2(WORLD_WIDTH, 132), Color("#292832"))
 
 	# Cross streets connect all districts; the map remains one continuous space.
 	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0, 8250.0, 9700.0, 11000.0]:
@@ -633,9 +633,6 @@ func _add_pixel_world_details() -> void:
 		var x := 90.0 + float(i) * 143.0
 		var y := 590.0 if i % 2 == 0 else 900.0
 		_add_pixel_paving(x, y)
-	for i in range(68):
-		var road_x := 55.0 + float(i) * 112.0
-		_add_rect(Vector2(road_x, 462), Vector2(30, 3), Color("#5A5352"))
 	for puddle_pos in [Vector2(560, 560), Vector2(1560, 570), Vector2(2860, 560), Vector2(4380, 570), Vector2(6200, 560), Vector2(7100, 570)]:
 		_add_rect(puddle_pos, Vector2(26, 5), Color("#293C49"))
 		_add_rect(puddle_pos + Vector2(5, 2), Vector2(13, 2), Color("#526A70"))
@@ -718,27 +715,34 @@ func _add_pixel_tree(pos: Vector2) -> void:
 
 
 func _add_street_details() -> void:
-	# Victorian cobbled-road detail: kerbs, dashed lane stones, crosswalks and drains.
+	# Period-appropriate Victorian streets: irregular setts, worn wheel grooves and stone gutters.
+	# Deliberately avoid painted lane dividers and zebra crossings, which read as modern road design.
 	for road_y in [380.0, 1030.0, 1580.0, 2140.0]:
-		_add_rect(Vector2(0, road_y), Vector2(WORLD_WIDTH, 3), Color("#756451"), -9)
-		_add_rect(Vector2(0, road_y + 126.0), Vector2(WORLD_WIDTH, 3), Color("#756451"), -9)
-		for i in range(0, 60):
-			var mark_x := 70.0 + float(i) * 198.0
-			_add_rect(Vector2(mark_x, road_y + 61.0), Vector2(74, 3), Color("#81766A"), -9)
+		_add_rect(Vector2(0, road_y), Vector2(WORLD_WIDTH, 4), Color("#514B4A"), -9)
+		_add_rect(Vector2(0, road_y + 126.0), Vector2(WORLD_WIDTH, 4), Color("#514B4A"), -9)
+		# Faint paired wheel-worn tracks from horse-drawn carts.
+		_add_rect(Vector2(0, road_y + 48.0), Vector2(WORLD_WIDTH, 2), Color("#22232B"), -9)
+		_add_rect(Vector2(0, road_y + 82.0), Vector2(WORLD_WIDTH, 2), Color("#22232B"), -9)
+		for i in range(0, 150):
+			var cobble_x := float(i) * 81.0 + float((i * 17) % 19)
+			var cobble_y := road_y + 12.0 + float((i * 29) % 98)
+			var cobble_width := 13.0 + float(i % 4) * 3.0
+			_add_rect(Vector2(cobble_x, cobble_y), Vector2(cobble_width, 3), Color("#393741"), -9)
+			_add_rect(Vector2(cobble_x + 3.0, cobble_y + 4.0), Vector2(cobble_width - 5.0, 2), Color("#242630"), -9)
 		for i in range(0, 12):
 			var drain_x := 360.0 + float(i) * 930.0
-			_add_rect(Vector2(drain_x, road_y + 12.0), Vector2(42, 10), Color("#10151B"), -9)
+			_add_rect(Vector2(drain_x, road_y + 8.0), Vector2(38, 9), Color("#10151B"), -9)
 			for grate in range(5):
-				_add_rect(Vector2(drain_x + 4.0 + float(grate) * 8.0, road_y + 14.0), Vector2(3, 6), Color("#657078"), -9)
+				_add_rect(Vector2(drain_x + 4.0 + float(grate) * 7.0, road_y + 10.0), Vector2(2, 5), Color("#657078"), -9)
 	for road_x in [820.0, 2250.0, 3800.0, 5350.0, 6800.0, 8250.0, 9700.0, 11000.0]:
-		_add_rect(Vector2(road_x + 8.0, 0), Vector2(3, WORLD_HEIGHT), Color("#756451"), -9)
-		_add_rect(Vector2(road_x + 108.0, 0), Vector2(3, WORLD_HEIGHT), Color("#756451"), -9)
-		for i in range(0, 12):
-			var crossing_y := 90.0 + float(i) * 220.0
-			for stripe in range(5):
-				_add_rect(Vector2(road_x + 18.0 + float(stripe) * 18.0, crossing_y), Vector2(10, 38), Color("#8B8174"), -9)
-	# Scattered cobbles add texture without cluttering the character's walking lane.
-	for i in range(150):
+		_add_rect(Vector2(road_x + 8.0, 0), Vector2(4, WORLD_HEIGHT), Color("#514B4A"), -9)
+		_add_rect(Vector2(road_x + 108.0, 0), Vector2(4, WORLD_HEIGHT), Color("#514B4A"), -9)
+		for i in range(0, 30):
+			var cobble_y := float(i) * 84.0 + float((i * 13) % 17)
+			_add_rect(Vector2(road_x + 15.0 + float(i % 3) * 27.0, cobble_y), Vector2(15, 3), Color("#393741"), -9)
+			_add_rect(Vector2(road_x + 18.0 + float(i % 3) * 27.0, cobble_y + 5.0), Vector2(10, 2), Color("#242630"), -9)
+	# Rain-darkened patches and scattered loose stones.
+	for i in range(90):
 		var cobble_x := 45.0 + float((i * 173) % 11900)
 		var cobble_y := 565.0 + float((i * 97) % 430)
 		_add_rect(Vector2(cobble_x, cobble_y), Vector2(9 + float(i % 3) * 3.0, 2), Color("#343640"), -9)
